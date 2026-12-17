@@ -1,18 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "$(. /etc/os-release && echo "$ID-$VERSION_ID")" != "ubuntu-24.04" ]; then
-    echo "Require Ubuntu 24.04 LTS" >&2
+if [ "$(. /etc/os-release && echo "$ID-$VERSION_ID")" != "ubuntu-26.04" ]; then
+    echo "Require Ubuntu 26.04 LTS" >&2
     exit 1
 fi
 
 # >> install tool
-if ! command -v haproxy >/dev/null 2>&1; then
-    apt-get update -y
-    apt-get install -y --no-install-recommends software-properties-common
-    add-apt-repository -n -y ppa:vbernat/haproxy-3.2
-fi
-
 apt-get update --yes
 apt-get install --yes --no-upgrade sudo haproxy apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 python3-pip python3-dev python3-venv libaugeas-dev gcc
 
@@ -66,7 +60,7 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/usr/sbin/php-fpm8.3 --allow-to-run-as-root --fpm-config /opt/miz-hproxy/tpl/php-fpm-admin.conf --nodaemonize
+ExecStart=/usr/sbin/php-fpm8.5 --allow-to-run-as-root --fpm-config /opt/miz-hproxy/tpl/php-fpm-admin.conf --nodaemonize
 Restart=always
 RestartSec=2
 
