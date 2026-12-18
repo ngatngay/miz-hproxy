@@ -6,13 +6,16 @@ if [ "$(. /etc/os-release && echo "$ID-$VERSION_ID")" != "ubuntu-26.04" ]; then
     exit 1
 fi
 
+
 # >> install tool
+
 apt-get update --yes
 apt-get install --yes --no-upgrade sudo haproxy apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 python3-pip python3-dev python3-venv libaugeas-dev gcc
 
 pip install ps_mem --break-system-packages
 
-# Certbot
+
+# certbot
 
 python3 -m venv /opt/certbot/
 
@@ -27,16 +30,20 @@ ln -sf /opt/certbot/bin/certbot /usr/bin/certbot
 # >> setup
 
 ## data dir
+
 mkdir -p /miz-hproxy/data
 
 ## user service
+
 getent group miz-hproxy >/dev/null || groupadd --system miz-hproxy
 getent passwd miz-hproxy >/dev/null || useradd --system --gid miz-hproxy --no-create-home --shell /usr/sbin/nologin miz-hproxy
 usermod --home /nonexistent --shell /usr/sbin/nologin miz-hproxy
+
 # <<
 
 
 # >> create self cert
+
 mkdir -p /var/lib/haproxy/certs
 chmod 750 /var/lib/haproxy/certs
 chown haproxy:haproxy /var/lib/haproxy/certs
@@ -49,10 +56,12 @@ openssl req -x509 -newkey rsa:2048 -nodes \
 
 chmod 600 /miz-hproxy/data/cert.key
 cat /miz-hproxy/data/cert.crt /miz-hproxy/data/cert.key > /var/lib/haproxy/certs/0.pem
+
 # <<
 
 
 # >> php
+
 cat > /etc/systemd/system/miz-hproxy-admin.service <<'EOF'
 [Unit]
 Description=Miz HProxy Admin PHP-FPM
@@ -77,6 +86,7 @@ EOF
 systemctl daemon-reload
 systemctl enable miz-hproxy-admin
 systemctl restart miz-hproxy-admin
+
 
 # queue
 
@@ -112,6 +122,7 @@ systemctl restart miz-hproxy-queue
 
 
 # >> apache
+
 mkdir -p /home/www
 chmod 750 /home/www
 chown www-data:www-data /home/www
@@ -150,6 +161,8 @@ systemctl restart haproxy
 
 
 # >> final setup
+
 chmod 750 /miz-hproxy
 chown -R miz-hproxy:miz-hproxy /miz-hproxy
+
 # <<
