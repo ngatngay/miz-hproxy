@@ -60,7 +60,7 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/usr/sbin/php-fpm8.5 --allow-to-run-as-root --fpm-config /miz-hproxy/tpl/php-fpm-admin.conf --nodaemonize
+ExecStart=/usr/sbin/php-fpm8.5 --allow-to-run-as-root --fpm-config /miz-hproxy/template/php-fpm-admin.conf --nodaemonize
 Restart=always
 RestartSec=2
 
@@ -126,12 +126,12 @@ EOL
 a2dismod -f '*' || true
 a2enmod access_compat alias auth_basic authn_core authn_file authz_core authz_host authz_user autoindex deflate dir env expires filter headers mime mpm_event proxy proxy_fcgi proxy_http remoteip rewrite setenvif || true
 
-cp /miz-hproxy/tpl/apache.conf /etc/apache2/conf-available/0-nightmare.conf
+cp /miz-hproxy/template/apache.conf /etc/apache2/conf-available/0-nightmare.conf
 a2disconf '*' 1>/dev/null || true
 a2enconf '0-*' 1>/dev/null
 
 rm -f /etc/apache2/sites-available/*
-cp -f /miz-hproxy/tpl/apache-vhost-default.conf /etc/apache2/sites-available/0-nightmare.conf
+cp -f /miz-hproxy/template/apache-vhost-default.conf /etc/apache2/sites-available/0-nightmare.conf
 
 a2dissite '*' >/dev/null
 a2ensite '*' >/dev/null
@@ -142,7 +142,7 @@ apachectl configtest && systemctl restart apache2
 
 # >> proxy
 
-cp -f /miz-hproxy/tpl/haproxy.cfg /etc/haproxy/haproxy.cfg
+cp -f /miz-hproxy/template/haproxy.cfg /etc/haproxy/haproxy.cfg
 haproxy -c -f /etc/haproxy/haproxy.cfg
 systemctl restart haproxy
 

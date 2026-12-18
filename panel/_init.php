@@ -5,7 +5,7 @@ define('MIZ_PANEL', __DIR__);
 define('MIZ_DATA', MIZ_ROOT . '/data');
 define('MIZ_DB', MIZ_DATA . '/data.db');
 define('MIZ_QUEUE_LOG', MIZ_DATA . '/queue.log');
-define('MIZ_TPL', MIZ_ROOT . '/tpl');
+define('MIZ_TPL', MIZ_ROOT . '/template');
 define('MIZ_BOOTSTRAPPED', true);
 
 function db(): PDO
