@@ -112,9 +112,9 @@ systemctl restart miz-hproxy-queue
 
 
 # >> apache
-mkdir -p /www
-chmod 750 /www
-chown www-data:www-data /www
+mkdir -p /home/www
+chmod 750 /home/www
+chown www-data:www-data /home/www
 
 usermod -aG miz-hproxy www-data
 

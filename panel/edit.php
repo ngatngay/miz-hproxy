@@ -84,7 +84,7 @@ echo '<small>URL đích:</small>';
 echo '<ul>';
 echo '<li><code>http://127.0.0.1:8080</code></li>';
 echo '<li><code>https://2.2.2.2:443</code></li>';
-echo '<li><code>/static</code> → <code>/www/static</code> (máy Apache phục vụ file tĩnh)</li>';
+echo '<li><code>/static</code> → <code>/home/www/static</code> (máy Apache phục vụ file tĩnh)</li>';
 echo '</ul>';
 echo '<button class="btn" type="submit">Lưu</button>';
 echo '</form>';

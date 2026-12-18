@@ -211,7 +211,7 @@ while (true) {
                 continue;
             }
 
-            $dir = rtrim('/www/' . trim($target['path'], '/'), '/');
+            $dir = rtrim('/home/www/' . trim($target['path'], '/'), '/');
 
             if (!is_dir($dir)) {
                 mkdir($dir, 0755, true);
