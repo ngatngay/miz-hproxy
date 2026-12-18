@@ -27,7 +27,7 @@ ln -sf /opt/certbot/bin/certbot /usr/bin/certbot
 # >> setup
 
 ## data dir
-mkdir -p /opt/miz-hproxy/data
+mkdir -p /miz-hproxy/data
 
 ## user service
 getent group miz-hproxy >/dev/null || groupadd --system miz-hproxy
@@ -42,13 +42,13 @@ chmod 750 /var/lib/haproxy/certs
 chown haproxy:haproxy /var/lib/haproxy/certs
 
 openssl req -x509 -newkey rsa:2048 -nodes \
-  -keyout /opt/miz-hproxy/data/cert.key \
-  -out /opt/miz-hproxy/data/cert.crt \
+  -keyout /miz-hproxy/data/cert.key \
+  -out /miz-hproxy/data/cert.crt \
   -days 3650 \
   -subj "/CN=localhost"
 
-chmod 600 /opt/miz-hproxy/data/cert.key
-cat /opt/miz-hproxy/data/cert.crt /opt/miz-hproxy/data/cert.key > /var/lib/haproxy/certs/0.pem
+chmod 600 /miz-hproxy/data/cert.key
+cat /miz-hproxy/data/cert.crt /miz-hproxy/data/cert.key > /var/lib/haproxy/certs/0.pem
 # <<
 
 
@@ -60,7 +60,7 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=/usr/sbin/php-fpm8.5 --allow-to-run-as-root --fpm-config /opt/miz-hproxy/tpl/php-fpm-admin.conf --nodaemonize
+ExecStart=/usr/sbin/php-fpm8.5 --allow-to-run-as-root --fpm-config /miz-hproxy/tpl/php-fpm-admin.conf --nodaemonize
 Restart=always
 RestartSec=2
 
@@ -89,7 +89,7 @@ Wants=haproxy.service apache2.service
 [Service]
 Type=simple
 Environment=MIZ_HPROXY_QUEUE=1
-ExecStart=/usr/bin/php /opt/miz-hproxy/panel/_queue.php
+ExecStart=/usr/bin/php /miz-hproxy/panel/_queue.php
 Restart=always
 RestartSec=2
 RuntimeMaxSec=86400
@@ -126,12 +126,12 @@ EOL
 a2dismod -f '*' || true
 a2enmod access_compat alias auth_basic authn_core authn_file authz_core authz_host authz_user autoindex deflate dir env expires filter headers mime mpm_event proxy proxy_fcgi proxy_http remoteip rewrite setenvif || true
 
-cp /opt/miz-hproxy/tpl/apache.conf /etc/apache2/conf-available/0-nightmare.conf
+cp /miz-hproxy/tpl/apache.conf /etc/apache2/conf-available/0-nightmare.conf
 a2disconf '*' 1>/dev/null || true
 a2enconf '0-*' 1>/dev/null
 
 rm -f /etc/apache2/sites-available/*
-cp -f /opt/miz-hproxy/tpl/apache-vhost-default.conf /etc/apache2/sites-available/0-nightmare.conf
+cp -f /miz-hproxy/tpl/apache-vhost-default.conf /etc/apache2/sites-available/0-nightmare.conf
 
 a2dissite '*' >/dev/null
 a2ensite '*' >/dev/null
@@ -142,7 +142,7 @@ apachectl configtest && systemctl restart apache2
 
 # >> proxy
 
-cp -f /opt/miz-hproxy/tpl/haproxy.cfg /etc/haproxy/haproxy.cfg
+cp -f /miz-hproxy/tpl/haproxy.cfg /etc/haproxy/haproxy.cfg
 haproxy -c -f /etc/haproxy/haproxy.cfg
 systemctl restart haproxy
 
@@ -150,6 +150,6 @@ systemctl restart haproxy
 
 
 # >> final setup
-chmod 750 /opt/miz-hproxy
-chown -R miz-hproxy:miz-hproxy /opt/miz-hproxy
+chmod 750 /miz-hproxy
+chown -R miz-hproxy:miz-hproxy /miz-hproxy
 # <<
