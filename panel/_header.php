@@ -17,7 +17,6 @@ if ($flash !== null) {
 $domains_active = in_array($active, ['index.php', 'add.php', 'edit.php'], true);
 $stats_active = $active === 'stats.php';
 $tasks_active = $active === 'task.php';
-$backup_active = $active === 'backup.php';
 $settings_active = $active === 'setting.php';
 
 echo '<!doctype html>';
@@ -41,7 +40,6 @@ if (!$hide_nav) {
     echo '<li><a href="index.php"' . ($domains_active ? ' aria-current="page"' : '') . '>Domains</a></li>';
     echo '<li><a href="stats.php"' . ($stats_active ? ' aria-current="page"' : '') . '>Stats</a></li>';
     echo '<li><a href="task.php"' . ($tasks_active ? ' aria-current="page"' : '') . '>Tasks</a></li>';
-    echo '<li><a href="backup.php"' . ($backup_active ? ' aria-current="page"' : '') . '>Backup</a></li>';
     echo '<li><a href="setting.php"' . ($settings_active ? ' aria-current="page"' : '') . '>Settings</a></li>';
     echo '</ul>';
     echo '<a class="btn" data-variant="light" href="login.php?logout=1">Logout</a>';

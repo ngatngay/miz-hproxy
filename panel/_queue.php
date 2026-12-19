@@ -276,7 +276,7 @@ while (true) {
             }
         }
 
-        // Apply HAProxy: ghi đè trực tiếp, không backup.
+        // Apply HAProxy: ghi đè trực tiếp.
         $config = str_replace('#miz_frontend', $frontend, $haproxy_tpl);
         $config = str_replace('#miz_backend', $backend, $config);
 
