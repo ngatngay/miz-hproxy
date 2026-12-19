@@ -3,22 +3,25 @@ set -euo pipefail
 
 # >> install tool
 
-. /etc/os-release
-case "${ID:-}-${VERSION_ID:-}" in
-    ubuntu-24.04)
-        php_fpm_bin=/usr/sbin/php-fpm8.3
-        apt-get update --yes
-        apt-get install --yes --no-install-recommends software-properties-common
-        add-apt-repository --yes --no-update ppa:vbernat/haproxy-3.2
-        ;;
-    ubuntu-26.04)
-        php_fpm_bin=/usr/sbin/php-fpm8.5
-        ;;
-    *)
-        echo "Requires Ubuntu 24.04 LTS or 26.04 LTS" >&2
-        exit 1
-        ;;
-esac
+os_id=$(sed -n 's/^ID=//p' /etc/os-release | tr -d "\"'")
+os_version_id=$(sed -n 's/^VERSION_ID=//p' /etc/os-release | tr -d "\"'")
+
+if [[ "$os_id" != "ubuntu" ]]; then
+    echo "Requires Ubuntu" >&2
+    exit 1
+fi
+
+if [[ "$os_version_id" == "26.04" ]]; then
+    php_fpm_bin=/usr/sbin/php-fpm8.5
+elif [[ "$os_version_id" == "24.04" ]]; then
+    php_fpm_bin=/usr/sbin/php-fpm8.3
+    apt-get update --yes
+    apt-get install --yes --no-install-recommends software-properties-common
+    add-apt-repository --yes --no-update ppa:vbernat/haproxy-3.2
+else
+    echo "Requires Ubuntu 26.04 LTS or 24.04 LTS" >&2
+    exit 1
+fi
 
 apt-get update --yes
 apt-get install --yes 'haproxy=3.2.*'
