@@ -6,13 +6,13 @@ set -euo pipefail
 . /etc/os-release
 case "${ID:-}-${VERSION_ID:-}" in
     ubuntu-24.04)
-        php_fpm=/usr/sbin/php-fpm8.3
+        php_fpm_bin=/usr/sbin/php-fpm8.3
         apt-get update --yes
         apt-get install --yes --no-install-recommends software-properties-common
         add-apt-repository --yes --no-update ppa:vbernat/haproxy-3.2
         ;;
     ubuntu-26.04)
-        php_fpm=/usr/sbin/php-fpm8.5
+        php_fpm_bin=/usr/sbin/php-fpm8.5
         ;;
     *)
         echo "Requires Ubuntu 24.04 LTS or 26.04 LTS" >&2
@@ -81,7 +81,7 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=$php_fpm --allow-to-run-as-root --fpm-config /miz-hproxy/template/php-fpm-admin.conf --nodaemonize
+ExecStart=$php_fpm_bin --allow-to-run-as-root --fpm-config /miz-hproxy/template/php-fpm-admin.conf --nodaemonize
 Restart=always
 RestartSec=2
 
