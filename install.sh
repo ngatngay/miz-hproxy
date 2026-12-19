@@ -25,9 +25,7 @@ fi
 
 apt-get update --yes
 apt-get install --yes 'haproxy=3.2.*'
-apt-get install --yes --no-upgrade sudo apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 python3-pip curl openssl
-
-pip install ps_mem --break-system-packages
+apt-get install --yes --no-upgrade sudo apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 curl openssl
 
 
 # >> setup
