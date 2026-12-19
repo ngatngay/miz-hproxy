@@ -1,16 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "$(. /etc/os-release && echo "$ID-$VERSION_ID")" != "ubuntu-26.04" ]; then
-    echo "Require Ubuntu 26.04 LTS" >&2
-    exit 1
-fi
-
-
 # >> install tool
 
+. /etc/os-release
+case "${ID:-}-${VERSION_ID:-}" in
+    ubuntu-24.04)
+        php_fpm=/usr/sbin/php-fpm8.3
+        apt-get update --yes
+        apt-get install --yes --no-install-recommends software-properties-common
+        add-apt-repository --yes --no-update ppa:vbernat/haproxy-3.2
+        ;;
+    ubuntu-26.04)
+        php_fpm=/usr/sbin/php-fpm8.5
+        ;;
+    *)
+        echo "Requires Ubuntu 24.04 LTS or 26.04 LTS" >&2
+        exit 1
+        ;;
+esac
+
 apt-get update --yes
-apt-get install --yes --no-upgrade sudo haproxy apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 python3-pip python3-dev python3-venv libaugeas-dev gcc
+apt-get install --yes 'haproxy=3.2.*'
+apt-get install --yes --no-upgrade sudo apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 python3-pip python3-dev python3-venv libaugeas-dev gcc
 
 pip install ps_mem --break-system-packages
 
@@ -62,14 +74,14 @@ cat /miz-hproxy/data/cert.crt /miz-hproxy/data/cert.key > /var/lib/haproxy/certs
 
 # >> php
 
-cat > /etc/systemd/system/miz-hproxy-admin.service <<'EOF'
+cat > /etc/systemd/system/miz-hproxy-admin.service <<EOF
 [Unit]
 Description=Miz HProxy Admin PHP-FPM
 After=network.target
 
 [Service]
 Type=simple
-ExecStart=/usr/sbin/php-fpm8.5 --allow-to-run-as-root --fpm-config /miz-hproxy/template/php-fpm-admin.conf --nodaemonize
+ExecStart=$php_fpm --allow-to-run-as-root --fpm-config /miz-hproxy/template/php-fpm-admin.conf --nodaemonize
 Restart=always
 RestartSec=2
 

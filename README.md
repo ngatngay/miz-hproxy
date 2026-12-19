@@ -1,6 +1,9 @@
 # miz-hproxy
 
-require ubuntu 26.04
+## requirements
+
+- Ubuntu 24.04 LTS — HAProxy 3.2 from `ppa:vbernat/haproxy-3.2`
+- Ubuntu 26.04 LTS — HAProxy 3.2 from the Ubuntu archive
 
 ## install
 
