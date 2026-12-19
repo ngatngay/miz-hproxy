@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# >> install tool
+
+# >> check os
 
 os_id=$(sed -n 's/^ID=//p' /etc/os-release | tr -d "\"'")
 os_version_id=$(sed -n 's/^VERSION_ID=//p' /etc/os-release | tr -d "\"'")
@@ -10,6 +11,9 @@ if [[ "$os_id" != "ubuntu" ]]; then
     echo "Requires Ubuntu" >&2
     exit 1
 fi
+
+
+# >> install tool
 
 if [[ "$os_version_id" == "26.04" ]]; then
     php_fpm_bin=/usr/sbin/php-fpm8.5
@@ -24,27 +28,23 @@ else
 fi
 
 apt-get update --yes
-apt-get install --yes 'haproxy=3.2.*'
-apt-get install --yes --no-upgrade sudo apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 curl openssl
+apt-get install --yes --no-upgrade sudo 'haproxy=3.2.*' apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 curl openssl
 
 
-# >> setup
-
-## data dir
+# >> setup basedir
 
 mkdir -p /miz-hproxy/data
-install -d -m 700 -o root -g root /miz-hproxy/data/acme
+mkdir -p /miz-hproxy/data/acme
 
-## user service
+
+# >> setup main user
 
 getent group miz-hproxy >/dev/null || groupadd --system miz-hproxy
 getent passwd miz-hproxy >/dev/null || useradd --system --gid miz-hproxy --no-create-home --shell /usr/sbin/nologin miz-hproxy
 usermod --home /nonexistent --shell /usr/sbin/nologin miz-hproxy
 
-# <<
 
-
-# >> create self cert
+# >> setup self cert
 
 mkdir -p /var/lib/haproxy/certs
 chmod 750 /var/lib/haproxy/certs
@@ -59,38 +59,8 @@ openssl req -x509 -newkey rsa:2048 -nodes \
 chmod 600 /miz-hproxy/data/cert.key
 cat /miz-hproxy/data/cert.crt /miz-hproxy/data/cert.key > /var/lib/haproxy/certs/0.pem
 
-# <<
 
-
-# >> php
-
-cat > /etc/systemd/system/miz-hproxy-admin.service <<EOF
-[Unit]
-Description=Miz HProxy Admin PHP-FPM
-After=network.target
-
-[Service]
-Type=simple
-ExecStart=$php_fpm_bin --allow-to-run-as-root --fpm-config /miz-hproxy/template/php-fpm-admin.conf --nodaemonize
-Restart=always
-RestartSec=2
-
-User=root
-Group=root
-
-StandardOutput=journal
-StandardError=journal
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-systemctl daemon-reload
-systemctl enable miz-hproxy-admin
-systemctl restart miz-hproxy-admin
-
-
-# queue
+# >> setup admin queue service
 
 cat > /etc/systemd/system/miz-hproxy-queue.service <<'EOF'
 [Unit]
@@ -120,10 +90,36 @@ systemctl daemon-reload
 systemctl enable miz-hproxy-queue
 systemctl restart miz-hproxy-queue
 
-# <<
+
+# >> setup admin panel service
+
+cat > /etc/systemd/system/miz-hproxy-admin.service <<EOF
+[Unit]
+Description=Miz HProxy Admin PHP-FPM
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=$php_fpm_bin --allow-to-run-as-root --fpm-config /miz-hproxy/template/php-fpm-admin.conf --nodaemonize
+Restart=always
+RestartSec=2
+
+User=root
+Group=root
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable miz-hproxy-admin
+systemctl restart miz-hproxy-admin
 
 
-# >> apache
+# >> setup apache for static content
 
 mkdir -p /home/www
 chmod 750 /home/www
@@ -147,26 +143,22 @@ rm -f /etc/apache2/sites-available/*
 cp -f /miz-hproxy/template/apache-vhost-default.conf /etc/apache2/sites-available/0-nightmare.conf
 
 a2dissite '*' >/dev/null
-a2ensite '*' >/dev/null
+a2ensite '0-nightmare' >/dev/null
 apachectl configtest && systemctl restart apache2
 
-# <<
 
-
-# >> proxy
+# >> setup proxy
 
 cp -f /miz-hproxy/template/haproxy.cfg /etc/haproxy/haproxy.cfg
 haproxy -c -f /etc/haproxy/haproxy.cfg
 systemctl restart haproxy
 
-# <<
-
 
 # >> final setup
 
 chmod 750 /miz-hproxy
-chown -R miz-hproxy:miz-hproxy /miz-hproxy
-chown -R root:root /miz-hproxy/data/acme
 chmod 700 /miz-hproxy/data/acme
+chown -R miz-hproxy:miz-hproxy /miz-hproxy
 
-# <<
+echo
+echo DONE.
