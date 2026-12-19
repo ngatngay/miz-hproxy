@@ -4,7 +4,7 @@ require __DIR__ . '/_init.php';
 
 $backup_paths = [
     MIZ_DB,
-    '/etc/letsencrypt',
+    MIZ_ACME_HOME,
 ];
 $backup_archive = MIZ_DATA . '/backup.tar.gz';
 $tmp_root = MIZ_DATA . '/tmp';
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $output = [];
         $exit_code = 0;
-        exec('timeout 300 ' . $cmd . ' 2>&1', $output, $exit_code);
+        exec($cmd . ' 2>&1', $output, $exit_code);
 
         if ($exit_code !== 0 || !is_file($backup_archive)) {
             @unlink($backup_archive);
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $output = [];
                     $exit_code = 0;
                     exec(
-                        'timeout 300 tar -xzf ' . escapeshellarg($upload_file)
+                        'tar -xzf ' . escapeshellarg($upload_file)
                         . ' -C ' . escapeshellarg($backup_staging) . ' 2>&1',
                         $output,
                         $exit_code
@@ -82,9 +82,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($exit_code !== 0) {
                         $errors[] = 'Giải nén thất bại: ' . implode(' ', array_slice($output, -10));
                     } else {
-                        foreach ($backup_paths as $path) {
-                            if (!file_exists($backup_staging . '/' . ltrim($path, '/'))) {
-                                $errors[] = 'File backup thiếu: ' . $path;
+                        $acme_member = $backup_staging . '/' . ltrim(MIZ_ACME_HOME, '/');
+                        $legacy_member = $backup_staging . '/etc/letsencrypt';
+
+                        if (!file_exists($acme_member) && file_exists($legacy_member)) {
+                            $errors[] = 'Backup này thuộc định dạng Certbot cũ (/etc/letsencrypt). '
+                                . 'Hãy khôi phục bằng phiên bản cũ hoặc chuyển sang acme.sh rồi cấp lại chứng chỉ.';
+                        } else {
+                            foreach ($backup_paths as $path) {
+                                if (!file_exists($backup_staging . '/' . ltrim($path, '/'))) {
+                                    $errors[] = 'File backup thiếu: ' . $path;
+                                }
                             }
                         }
                     }
@@ -113,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     try {
                         // Tránh WAL cũ ghi đè lên data.db vừa restore.
                         db()->exec('PRAGMA wal_checkpoint(TRUNCATE)');
-                        exec('timeout 300 ' . $cmd . ' 2>&1', $output, $exit_code);
+                        exec($cmd . ' 2>&1', $output, $exit_code);
                     } catch (Throwable $e) {
                         $errors[] = 'Import thất bại: ' . $e->getMessage();
                     } finally {
@@ -129,7 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     if ($errors === []) {
-                        flash_set('success', 'Đã import backup và khôi phục data.db + /etc/letsencrypt/.');
+                        flash_set('success', 'Đã import backup và khôi phục data.db + data/acme/.');
                         redirect('backup.php');
                     }
                 }
@@ -160,7 +168,7 @@ if ($errors !== []) {
 echo '<div class="split">';
 echo '<section class="card">';
 echo '<h2>Export</h2>';
-echo '<p>Sao lưu <code>data/data.db</code> và <code>/etc/letsencrypt/</code> thành file tar.gz.</p>';
+echo '<p>Sao lưu <code>data/data.db</code> và <code>data/acme/</code> thành file tar.gz.</p>';
 echo '<form method="post" action="backup.php">';
 echo csrf_field();
 echo '<input type="hidden" name="action" value="export">';
@@ -170,8 +178,8 @@ echo '</section>';
 
 echo '<section class="card">';
 echo '<h2>Import</h2>';
-echo '<p>Ghi đè <code>data/data.db</code> và <code>/etc/letsencrypt/</code> từ file backup. Nên Export trước khi Import.</p>';
-echo '<form method="post" action="backup.php" enctype="multipart/form-data" data-confirm="Import sẽ ghi đè data.db và /etc/letsencrypt/. Tiếp tục?">';
+echo '<p>Ghi đè <code>data/data.db</code> và <code>data/acme/</code> từ file backup. Nên Export trước khi Import.</p>';
+echo '<form method="post" action="backup.php" enctype="multipart/form-data" data-confirm="Import sẽ ghi đè data.db và data/acme/. Tiếp tục?">';
 echo csrf_field();
 echo '<input type="hidden" name="action" value="import">';
 echo '<label for="backup">File backup (.tar.gz)</label>';

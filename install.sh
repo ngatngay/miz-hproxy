@@ -25,21 +25,9 @@ fi
 
 apt-get update --yes
 apt-get install --yes 'haproxy=3.2.*'
-apt-get install --yes --no-upgrade sudo apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 python3-pip python3-dev python3-venv libaugeas-dev gcc
+apt-get install --yes --no-upgrade sudo apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 python3-pip curl openssl
 
 pip install ps_mem --break-system-packages
-
-
-# certbot
-
-python3 -m venv /opt/certbot/
-
-/opt/certbot/bin/pip install --upgrade pip
-/opt/certbot/bin/pip install --upgrade certbot
-
-ln -sf /opt/certbot/bin/certbot /usr/bin/certbot
-
-# <<
 
 
 # >> setup
@@ -47,6 +35,7 @@ ln -sf /opt/certbot/bin/certbot /usr/bin/certbot
 ## data dir
 
 mkdir -p /miz-hproxy/data
+install -d -m 700 -o root -g root /miz-hproxy/data/acme
 
 ## user service
 
@@ -179,5 +168,7 @@ systemctl restart haproxy
 
 chmod 750 /miz-hproxy
 chown -R miz-hproxy:miz-hproxy /miz-hproxy
+chown -R root:root /miz-hproxy/data/acme
+chmod 700 /miz-hproxy/data/acme
 
 # <<

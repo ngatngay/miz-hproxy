@@ -17,59 +17,45 @@ function qlog(string $message): void
     @file_put_contents(MIZ_QUEUE_LOG, $line, FILE_APPEND | LOCK_EX);
 }
 
+function acme_cert_file(string $domain): string
+{
+    return MIZ_ACME_HOME . '/' . $domain . '_ecc/fullchain.cer';
+}
+
+function acme_key_file(string $domain): string
+{
+    return MIZ_ACME_HOME . '/' . $domain . '_ecc/' . $domain . '.key';
+}
+
+function acme_issue_cert(string $domain): bool
+{
+    qlog("Yêu cầu SSL cho {$domain}.");
+
+    $cmd = MIZ_ACME_CMD
+        . ' --issue'
+        . ' -d ' . escapeshellarg($domain);
+
+    $output = [];
+    $exit_code = 0;
+    exec($cmd . ' 2>&1', $output, $exit_code);
+
+    if (
+        $exit_code !== 0
+        || !is_file(acme_key_file($domain))
+        || !is_file(acme_cert_file($domain))
+    ) {
+        qlog("Không lấy được SSL cho {$domain}: " . implode(' ', array_slice($output, -10)));
+        return false;
+    }
+
+    qlog("Đã lấy SSL cho {$domain}.");
+    return true;
+}
+
 $last_updated = 0;
 
 @file_put_contents(MIZ_QUEUE_LOG, '', LOCK_EX);
 qlog('INIT QUEUE');
-
-// Xoá certificate đã hết hạn.
-$output = [];
-$exit_code = 0;
-exec('timeout 120 certbot certificates 2>&1', $output, $exit_code);
-
-if ($exit_code !== 0) {
-    qlog('certbot certificates lỗi: ' . implode(' ', array_slice($output, -10)));
-}
-
-$expired = [];
-$cert_name = null;
-
-foreach ($output as $line) {
-    if (preg_match('/^\s*Certificate Name:\s*(\S+)\s*$/', $line, $match) === 1) {
-        $cert_name = $match[1];
-        continue;
-    }
-
-    if ($cert_name !== null
-        && str_contains($line, 'Expiry Date:')
-        && str_contains($line, 'INVALID:')
-        && str_contains($line, 'EXPIRED')) {
-        $expired[$cert_name] = true;
-    }
-}
-
-foreach (array_keys($expired) as $name) {
-    qlog("Xoá certificate hết hạn {$name}.");
-
-    $output = [];
-    $exit_code = 0;
-    exec('timeout 60 certbot delete --cert-name ' . escapeshellarg($name) . ' --non-interactive 2>&1', $output, $exit_code);
-
-    if ($exit_code !== 0) {
-        qlog("Không xoá được certificate {$name}: " . implode(' ', array_slice($output, -10)));
-    }
-}
-
-// Renew một lần lúc khởi động (systemd restart service mỗi 24h).
-$output = [];
-$exit_code = 0;
-exec('timeout 900 certbot renew --quiet --no-random-sleep-on-renew 2>&1', $output, $exit_code);
-
-if ($exit_code === 0) {
-    qlog('certbot renew hoàn tất.');
-} else {
-    qlog('certbot renew lỗi: ' . implode(' ', array_slice($output, -10)));
-}
 
 while (true) {
     try {
@@ -128,35 +114,10 @@ while (true) {
                     continue;
                 }
 
-                $cert = '/etc/letsencrypt/live/' . $domain . '/fullchain.pem';
+                $cert = acme_cert_file($domain);
 
-                if (is_file($cert)) {
-                    continue;
-                }
-
-                qlog("Yêu cầu SSL cho {$domain}.");
-
-                $output = [];
-                $exit_code = 0;
-                exec(
-                    'timeout 300 certbot certonly'
-                    . ' --quiet'
-                    . ' --standalone'
-                    . ' --http-01-port 18082'
-                    . ' -d ' . escapeshellarg($domain)
-                    . ' --cert-name ' . escapeshellarg($domain)
-                    . ' --expand'
-                    . ' --non-interactive'
-                    . ' --keep-until-expiring'
-                    . ' --register-unsafely-without-email'
-                    . ' --agree-tos'
-                    . ' 2>&1',
-                    $output,
-                    $exit_code
-                );
-
-                if ($exit_code !== 0 || !is_file($cert)) {
-                    qlog("Không lấy được SSL cho {$domain}: " . implode(' ', array_slice($output, -10)));
+                if (!is_file($cert)) {
+                    acme_issue_cert($domain);
                 }
             }
 
@@ -256,24 +217,29 @@ while (true) {
         $wanted_pem = [];
         $copied = 0;
 
-        foreach (glob('/etc/letsencrypt/live/*/fullchain.pem') ?: [] as $fullchain) {
-            $live_dir = dirname($fullchain);
-            $privkey = $live_dir . '/privkey.pem';
+        foreach (glob(MIZ_ACME_HOME . '/*_ecc/fullchain.cer') ?: [] as $fullchain) {
+            $dir = dirname($fullchain);
+            $domain = substr(basename($dir), 0, -4); // bỏ hậu tố _ecc
+            $key_path = $dir . '/' . $domain . '.key';
 
-            if (!is_file($privkey)) {
-                qlog('Bỏ qua certificate thiếu privkey: ' . basename($live_dir));
+            if (!is_valid_domain($domain) || str_starts_with($domain, '*.')) {
+                continue;
+            }
+
+            if (!is_file($key_path)) {
+                qlog("Bỏ qua certificate thiếu private key: {$domain}");
                 continue;
             }
 
             $chain = @file_get_contents($fullchain);
-            $key = @file_get_contents($privkey);
+            $key = @file_get_contents($key_path);
 
             if ($chain === false || $key === false) {
-                qlog('Không đọc được certificate: ' . basename($live_dir));
+                qlog("Không đọc được certificate: {$domain}");
                 continue;
             }
 
-            $pem = '/var/lib/haproxy/certs/9-' . basename($live_dir) . '.pem';
+            $pem = '/var/lib/haproxy/certs/9-' . $domain . '.pem';
 
             if (file_put_contents($pem, $chain . $key) === false) {
                 qlog("Không ghi được PEM: {$pem}");
@@ -296,14 +262,14 @@ while (true) {
         // Apply Apache.
         $output = [];
         $exit_code = 0;
-        exec('timeout 60 apachectl configtest 2>&1', $output, $exit_code);
+        exec('apachectl configtest 2>&1', $output, $exit_code);
 
         if ($exit_code !== 0) {
             qlog('apachectl configtest lỗi: ' . implode(' ', array_slice($output, -10)));
         } else {
             $output = [];
             $exit_code = 0;
-            exec('timeout 60 systemctl reload apache2 2>&1', $output, $exit_code);
+            exec('systemctl reload apache2 2>&1', $output, $exit_code);
 
             if ($exit_code !== 0) {
                 qlog('Reload apache2 lỗi: ' . implode(' ', array_slice($output, -10)));
@@ -319,14 +285,14 @@ while (true) {
         } else {
             $output = [];
             $exit_code = 0;
-            exec('timeout 60 haproxy -c -f /etc/haproxy/haproxy.cfg 2>&1', $output, $exit_code);
+            exec('haproxy -c -f /etc/haproxy/haproxy.cfg 2>&1', $output, $exit_code);
 
             if ($exit_code !== 0) {
                 qlog('HAProxy config lỗi: ' . implode(' ', array_slice($output, -10)));
             } else {
                 $output = [];
                 $exit_code = 0;
-                exec('timeout 60 systemctl restart haproxy 2>&1', $output, $exit_code);
+                exec('systemctl restart haproxy 2>&1', $output, $exit_code);
 
                 if ($exit_code !== 0) {
                     qlog('Restart haproxy lỗi: ' . implode(' ', array_slice($output, -10)));
