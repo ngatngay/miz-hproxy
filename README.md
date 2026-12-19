@@ -2,8 +2,8 @@
 
 ## requirements
 
-- Ubuntu 24.04 LTS — HAProxy 3.2 from `ppa:vbernat/haproxy-3.2`
-- Ubuntu 26.04 LTS — HAProxy 3.2 from the Ubuntu archive
+- Ubuntu 24.04 LTS
+- Ubuntu 26.04 LTS
 
 ## install
 
