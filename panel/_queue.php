@@ -163,7 +163,7 @@ while (true) {
             $backend .= "    server proxy {$target['host']}:{$target['port']}"
                 . ' check'
                 . ' pool-low-conn ' . ($cpu_number * 2)
-                . ' pool-purge-delay 900s'
+                . ' pool-purge-delay 600s'
                 . $ssl_option;
             $backend .= "\n\n";
 
