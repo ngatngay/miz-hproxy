@@ -27,16 +27,14 @@ if ($domains === []) {
         $names = $domain['domains'];
         $status = $domain['status'];
         $stream = $domain['type'] === 'stream';
-        $source = $stream ? 'TCP :' . $domain['data']['listen'] : implode(', ', $names);
-        $confirm = 'Xóa cấu hình #' . $record_id . ' (' . $source . ')?';
 
         echo '<article class="card">';
         echo '<p>';
         echo '<span class="pill" data-kind="' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
-        echo '<span class="pill">' . e($domain['type']) . '</span>';
+        echo '<span class="pill" data-kind="type">' . e($domain['type']) . '</span>';
 
         if ($stream) {
-            echo '<span class="pill" data-kind="domain">' . e($source) . '</span>';
+            echo '<span class="pill" data-kind="domain">' . e('TCP :' . $domain['data']['listen']) . '</span>';
         } else {
             foreach ($names as $name) {
                 $host = str_starts_with($name, '*.') ? substr($name, 2) : $name;
@@ -52,10 +50,7 @@ if ($domains === []) {
         echo '</p>';
         echo '<footer>';
         echo '<a class="btn" data-variant="outline-primary" href="domain-edit.php?id=' . $record_id . '">Sửa</a>';
-        echo '<form method="post" action="domain-delete.php" data-confirm="' . e($confirm) . '">';
-        echo '<input type="hidden" name="id" value="' . $record_id . '">';
-        echo '<button class="btn" data-variant="outline-danger" type="submit">Xóa</button>';
-        echo '</form>';
+        echo '<a class="btn" data-variant="outline-danger" href="domain-delete.php?id=' . $record_id . '">Xóa</a>';
         echo '</footer>';
         echo '</article>';
     }

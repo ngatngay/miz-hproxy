@@ -357,6 +357,12 @@ article.card > footer {
   color: #fff;
 }
 
+.pill[data-kind="type"] {
+  color: var(--primary);
+  outline: 1px solid var(--primary);
+  outline-offset: -1px;
+}
+
 .pill[data-kind="domain"] {
   background: var(--secondary);
   color: #fff;
