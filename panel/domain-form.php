@@ -144,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 db()->prepare($sql)->execute($params);
-                touch_updated();
+                setting_updated();
                 $saved = true;
             } else {
                 $errors[] = $error;

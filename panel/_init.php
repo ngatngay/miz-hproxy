@@ -88,9 +88,9 @@ function set_setting(string $key, $value): void
     ]);
 }
 
-function touch_updated(): void
+function setting_updated(): void
 {
-    set_setting('date_updated', sprintf('%.6F', microtime(true)));
+    set_setting('date_updated', time());
 }
 
 function e($value): string
@@ -164,7 +164,7 @@ if (!has_setting('password')) {
 }
 
 if (!has_setting('date_updated')) {
-    touch_updated();
+    setting_updated();
 }
 
 if (PHP_SAPI !== 'cli') {

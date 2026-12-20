@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($changed) {
-            touch_updated();
+            setting_updated();
         }
     }
 }
