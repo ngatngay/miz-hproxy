@@ -8,8 +8,6 @@ $keepalive = (string) get_setting('client_keepalive_timeout', '60');
 $using_default_password = password_verify('!!!123456789!!!', (string) get_setting('password', ''));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_check();
-
     $old_keepalive = $keepalive;
     $new_keepalive = trim((string) ($_POST['client_keepalive_timeout'] ?? ''));
     $new_password = (string) ($_POST['password'] ?? '');
@@ -76,7 +74,6 @@ if ($using_default_password) {
 echo '<div class="split">';
 echo '<section class="card">';
 echo '<form method="post" action="setting.php" autocomplete="off">';
-echo csrf_field();
 echo '<label for="client_keepalive_timeout">client_keepalive_timeout</label>';
 echo '<input type="text" id="client_keepalive_timeout" name="client_keepalive_timeout" value="' . e($keepalive) . '" required>';
 echo '<small>Giá trị số thuần sẽ được hiểu là giây, ví dụ <code>60</code> → <code>60s</code>.</small>';

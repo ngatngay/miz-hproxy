@@ -53,7 +53,6 @@ if ($domains === []) {
         echo '<footer>';
         echo '<a class="btn" data-variant="outline-primary" href="edit.php?id=' . $record_id . '">Sửa</a>';
         echo '<form method="post" action="delete.php" data-confirm="' . e($confirm) . '">';
-        echo csrf_field();
         echo '<input type="hidden" name="id" value="' . $record_id . '">';
         echo '<button class="btn" data-variant="outline-danger" type="submit">Xóa</button>';
         echo '</form>';
