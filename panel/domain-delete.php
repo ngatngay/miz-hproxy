@@ -22,7 +22,7 @@ require __DIR__ . '/_header.php';
 
 echo '<header>';
 echo '<h1>Xóa cấu hình</h1>';
-echo '<a class="btn" data-variant="outline" href="index.php">Quay lại</a>';
+echo '<a class="back-link" href="index.php">Quay lại</a>';
 echo '</header>';
 
 if ($domain === null) {
