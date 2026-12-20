@@ -6,7 +6,7 @@ $errors = [];
 $changed = null;
 
 $keepalive = (string) get_setting('client_keepalive_timeout', '60');
-$using_default_password = password_verify('!!!123456789!!!', (string) get_setting('password', ''));
+$using_default_password = password_verify(MIZ_ADMIN_PASSWORD, (string) get_setting('password', ''));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $old_keepalive = $keepalive;

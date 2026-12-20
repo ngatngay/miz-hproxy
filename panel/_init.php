@@ -1,6 +1,7 @@
 <?php
 
 define('MIZ_VERSION', '0.0.0');
+define('MIZ_ADMIN_PASSWORD', '!!!123456789!!!');
 define('MIZ_ROOT', dirname(__DIR__));
 define('MIZ_PANEL', __DIR__);
 define('MIZ_DATA', MIZ_ROOT . '/data');
@@ -307,7 +308,7 @@ if (!has_setting('client_keepalive_timeout')) {
 }
 
 if (!has_setting('password')) {
-    set_setting('password', password_hash('!!!123456789!!!', PASSWORD_DEFAULT));
+    set_setting('password', password_hash(MIZ_ADMIN_PASSWORD, PASSWORD_DEFAULT));
 }
 
 if (!has_setting('date_updated')) {

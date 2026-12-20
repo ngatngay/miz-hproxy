@@ -3,7 +3,7 @@
 require __DIR__ . '/_init.php';
 
 $domains = get_domains();
-$using_default_password = password_verify('!!!123456789!!!', (string) get_setting('password', ''));
+$using_default_password = password_verify(MIZ_ADMIN_PASSWORD, (string) get_setting('password', ''));
 
 $title = 'Domains';
 require __DIR__ . '/_header.php';
