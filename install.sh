@@ -74,7 +74,6 @@ Environment=MIZ_HPROXY_QUEUE=1
 ExecStart=/usr/bin/php /miz-hproxy/panel/_queue.php
 Restart=always
 RestartSec=2
-RuntimeMaxSec=86400
 
 User=root
 Group=root

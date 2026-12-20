@@ -5,6 +5,8 @@ if (PHP_SAPI !== 'cli' || getenv('MIZ_HPROXY_QUEUE') !== '1') {
     exit(1);
 }
 
+define('START_TIME', time());
+
 require __DIR__ . '/_init.php';
 
 function qlog(string $message): void
@@ -27,7 +29,6 @@ while (true) {
         $current_updated = get_setting('date_updated');
 
         if ($current_updated === $last_updated) {
-            sleep(5);
             continue;
         }
 
@@ -286,7 +287,11 @@ while (true) {
         qlog('Đã cập nhật config HAProxy/Apache.');
     } catch (Throwable $e) {
         qlog('ERROR: ' . $e->getMessage());
-    }
+    } finally {
+        if (time() - START_TIME >= 86400) {
+            exit;
+        }
 
-    sleep(5);
+        sleep(5);
+    }
 }
