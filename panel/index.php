@@ -10,7 +10,7 @@ require __DIR__ . '/_header.php';
 
 echo '<header>';
 echo '<h1>Domains</h1>';
-echo '<a class="btn" href="add.php">Thêm cấu hình</a>';
+echo '<a class="btn" href="domain-add.php">Thêm cấu hình</a>';
 echo '</header>';
 
 if ($using_default_password) {
@@ -51,8 +51,8 @@ if ($domains === []) {
 
         echo '</p>';
         echo '<footer>';
-        echo '<a class="btn" data-variant="outline-primary" href="edit.php?id=' . $record_id . '">Sửa</a>';
-        echo '<form method="post" action="delete.php" data-confirm="' . e($confirm) . '">';
+        echo '<a class="btn" data-variant="outline-primary" href="domain-edit.php?id=' . $record_id . '">Sửa</a>';
+        echo '<form method="post" action="domain-delete.php" data-confirm="' . e($confirm) . '">';
         echo '<input type="hidden" name="id" value="' . $record_id . '">';
         echo '<button class="btn" data-variant="outline-danger" type="submit">Xóa</button>';
         echo '</form>';

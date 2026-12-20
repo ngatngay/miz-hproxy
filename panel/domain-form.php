@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $title = $editing ? "Sửa cấu hình #{$id}" : 'Thêm cấu hình';
-$action = $editing ? "edit.php?id={$id}" : 'add.php';
+$action = $editing ? "domain-edit.php?id={$id}" : 'domain-add.php';
 require __DIR__ . '/_header.php';
 
 echo '<header>';
