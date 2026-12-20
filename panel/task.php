@@ -6,8 +6,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: text/plain; charset=utf-8');
     header('Cache-Control: no-store');
 
-    session_write_close();
-
     if (is_file(MIZ_QUEUE_LOG) && is_readable(MIZ_QUEUE_LOG)) {
         readfile(MIZ_QUEUE_LOG);
     } else {

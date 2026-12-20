@@ -201,11 +201,6 @@ main {
   color: #fff;
 }
 
-.topbar > nav > .btn {
-  order: 4;
-  margin-top: .5rem;
-}
-
 .menu-toggle {
   display: none;
   align-items: center;
@@ -237,17 +232,12 @@ main {
     display: inline-flex;
   }
 
-  html[data-js] .menu,
-  html[data-js] .topbar > nav > .btn {
+  html[data-js] .menu {
     display: none;
   }
 
   html[data-js] .topbar.is-open .menu {
     display: flex;
-  }
-
-  html[data-js] .topbar.is-open > nav > .btn {
-    display: inline-flex;
   }
 }
 
@@ -273,11 +263,6 @@ main {
 
   .menu-toggle {
     display: none;
-  }
-
-  .topbar > nav > .btn {
-    order: 0;
-    margin-top: 0;
   }
 }
 
@@ -519,8 +504,7 @@ article.card > footer {
   border-color: var(--danger);
 }
 
-article.card .btn,
-.topbar .btn {
+article.card .btn {
   padding: .25rem .5rem;
   border-radius: .25rem;
   font-size: .875rem;
@@ -641,43 +625,6 @@ dl dd:last-child {
   .split {
     grid-template-columns: 7fr 5fr;
     align-items: start;
-  }
-}
-
-/* ---------- Login ---------- */
-
-.card.login {
-  width: 100%;
-  max-width: 27.5rem;
-  margin: 3rem auto 0;
-  padding: 1.5rem;
-}
-
-.card.login h1 {
-  margin-bottom: 1.5rem;
-  font-size: 1.5rem;
-  text-align: center;
-}
-
-.card.login form > button {
-  align-self: stretch;
-}
-
-@media (min-width: 576px) {
-  .card.login {
-    width: 66.6667%;
-  }
-}
-
-@media (min-width: 768px) {
-  .card.login {
-    width: 50%;
-  }
-}
-
-@media (min-width: 992px) {
-  .card.login {
-    width: 33.3333%;
   }
 }
 

@@ -5,7 +5,6 @@ if (!defined('MIZ_BOOTSTRAPPED')) {
 }
 
 $title = $title ?? 'Miz HProxy';
-$hide_nav = $hide_nav ?? false;
 $active = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $css_version = (int) (@filemtime(__DIR__ . '/panel.css') ?: 0);
 
@@ -24,22 +23,19 @@ echo '<link rel="stylesheet" href="panel.css?v=' . $css_version . '">';
 echo '</head>';
 echo '<body>';
 
-if (!$hide_nav) {
-    echo '<header class="topbar">';
-    echo '<nav aria-label="Chính">';
-    echo '<a class="brand" href="index.php">Miz HProxy</a>';
-    echo '<button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Mở menu">';
-    echo '<span aria-hidden="true"></span>';
-    echo '</button>';
-    echo '<ul class="menu" id="main-nav">';
-    echo '<li><a href="index.php"' . ($domains_active ? ' aria-current="page"' : '') . '>Domains</a></li>';
-    echo '<li><a href="stats.php"' . ($stats_active ? ' aria-current="page"' : '') . '>Stats</a></li>';
-    echo '<li><a href="task.php"' . ($tasks_active ? ' aria-current="page"' : '') . '>Tasks</a></li>';
-    echo '<li><a href="setting.php"' . ($settings_active ? ' aria-current="page"' : '') . '>Settings</a></li>';
-    echo '</ul>';
-    echo '<a class="btn" data-variant="light" href="login.php?logout=1">Logout</a>';
-    echo '</nav>';
-    echo '</header>';
-}
+echo '<header class="topbar">';
+echo '<nav aria-label="Chính">';
+echo '<a class="brand" href="index.php">Miz HProxy</a>';
+echo '<button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Mở menu">';
+echo '<span aria-hidden="true"></span>';
+echo '</button>';
+echo '<ul class="menu" id="main-nav">';
+echo '<li><a href="index.php"' . ($domains_active ? ' aria-current="page"' : '') . '>Domains</a></li>';
+echo '<li><a href="stats.php"' . ($stats_active ? ' aria-current="page"' : '') . '>Stats</a></li>';
+echo '<li><a href="task.php"' . ($tasks_active ? ' aria-current="page"' : '') . '>Tasks</a></li>';
+echo '<li><a href="setting.php"' . ($settings_active ? ' aria-current="page"' : '') . '>Settings</a></li>';
+echo '</ul>';
+echo '</nav>';
+echo '</header>';
 
 echo '<main id="main">';

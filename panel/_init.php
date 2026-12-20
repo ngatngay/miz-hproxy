@@ -127,11 +127,6 @@ function redirect(string $url): void
     exit;
 }
 
-function is_logged_in(): bool
-{
-    return !empty($_SESSION['miz_authenticated']);
-}
-
 function verify_password(string $password): bool
 {
     $stored = (string) get_setting('password', '');
@@ -319,21 +314,14 @@ if (!has_setting('date_updated')) {
 }
 
 if (PHP_SAPI !== 'cli') {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        $https = (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    header('Cache-Control: no-store');
 
-        session_name('miz_hproxy');
-        session_set_cookie_params([
-            'lifetime' => 0,
-            'path' => '/',
-            'httponly' => true,
-            'samesite' => 'Lax',
-            'secure' => $https,
-        ]);
-        session_start();
-    }
+    $username = $_SERVER['PHP_AUTH_USER'] ?? '';
+    $password = $_SERVER['PHP_AUTH_PW'] ?? '';
 
-    if (!defined('MIZ_NO_AUTH') && !is_logged_in()) {
-        redirect('login.php');
+    if ($username !== 'admin' || !verify_password($password)) {
+        header('WWW-Authenticate: Basic realm="Miz HProxy"', true, 401);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('Yêu cầu xác thực.');
     }
 }
