@@ -10,11 +10,11 @@ require __DIR__ . '/_header.php';
 
 echo '<header>';
 echo '<h1>Domains</h1>';
-echo '<a class="btn" href="domain-add.php">Thêm cấu hình</a>';
+echo '<a class="domain-add" href="domain-add.php">Thêm cấu hình</a>';
 echo '</header>';
 
 if ($using_default_password) {
-    echo '<div class="alert" data-type="warning">Bạn đang dùng mật khẩu mặc định. Hãy đổi mật khẩu tại <a href="setting.php">Settings</a>.</div>';
+    echo '<div class="alert warning">Bạn đang dùng mật khẩu mặc định. Hãy đổi mật khẩu tại <a href="setting.php">Settings</a>.</div>';
 }
 
 if ($domains === []) {
@@ -35,21 +35,19 @@ if ($domains === []) {
         } else {
             foreach ($names as $name) {
                 $host = str_starts_with($name, '*.') ? substr($name, 2) : $name;
-                echo '<a href="https://' . e($host) . '" target="_blank" rel="noopener noreferrer" title="Mở ' . e($name) . '">' . e($name) . '</a>';
+                echo '<a href="https://' . e($host) . '" target="_blank" rel="noopener noreferrer">' . e($name) . '</a>';
             }
         }
 
         echo '</p>';
-        echo '<div class="domain-footer">';
         echo '<p class="domain-meta">';
-        echo '<span class="pill" data-kind="' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
-        echo '<span class="domain-separator" aria-hidden="true">&bull;</span>';
-        echo '<span class="pill" data-kind="type">' . e($domain['type']) . '</span>';
+        echo '<span class="status-' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
+        echo ' &bull; ';
+        echo '<span class="domain-type">' . e($domain['type']) . '</span>';
         echo '</p>';
-        echo '<div class="domain-actions">';
+        echo '<div class="domain-action">';
         echo '<a href="domain-edit.php?id=' . $record_id . '">Sửa</a>';
-        echo '<a class="text-danger" href="domain-delete.php?id=' . $record_id . '">Xóa</a>';
-        echo '</div>';
+        echo '<a class="danger" href="domain-delete.php?id=' . $record_id . '">Xóa</a>';
         echo '</div>';
         echo '</article>';
     }

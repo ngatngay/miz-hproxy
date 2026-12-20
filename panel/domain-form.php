@@ -81,51 +81,49 @@ require __DIR__ . '/_header.php';
 
 echo '<header>';
 echo '<h1>' . e($title) . '</h1>';
-echo '<a class="back-link" href="index.php">Quay lại</a>';
+echo '<a href="index.php">Quay lại</a>';
 echo '</header>';
 
 if ($saved) {
-    echo '<div class="alert" data-type="success" role="alert">' . ($editing ? "Đã cập nhật cấu hình #{$id}." : 'Đã thêm cấu hình.') . '</div>';
+    echo '<div class="alert success" role="alert">' . ($editing ? "Đã cập nhật cấu hình #{$id}." : 'Đã thêm cấu hình.') . '</div>';
 }
 
 if ($errors !== []) {
-    echo '<div class="alert" data-type="danger" role="alert"><ul>';
+    echo '<div class="alert danger" role="alert"><ul>';
     foreach ($errors as $error) {
         echo '<li>' . e($error) . '</li>';
     }
     echo '</ul></div>';
 }
 
-echo '<section class="card">';
 echo '<form method="post" id="domain-form" action="' . e($action) . '">';
-echo '<label for="status">Trạng thái</label>';
-echo '<select id="status" name="status">';
+echo '<label>Trạng thái';
+echo '<select name="status">';
 echo '<option value="on"' . ($values['status'] === 'on' ? ' selected' : '') . '>Bật</option>';
 echo '<option value="off"' . ($values['status'] === 'off' ? ' selected' : '') . '>Tắt</option>';
-echo '</select>';
+echo '</select></label>';
 
-echo '<label for="type">Loại cấu hình</label>';
-echo '<select id="type" name="type">';
+echo '<label>Loại cấu hình';
+echo '<select name="type">';
 foreach ($types as $type => $example) {
     $selected = $values['type'] === $type ? ' selected' : '';
     echo '<option value="' . $type . '" data-example="' . e($example) . '"' . $selected . '>' . $type . '</option>';
 }
-echo '</select>';
+echo '</select></label>';
 
-echo '<label for="domains" data-http>Domain</label>';
-echo '<textarea id="domains" name="domains" rows="8" data-http>' . e($values['domains']) . '</textarea>';
+echo '<label data-http>Domain';
+echo '<textarea name="domains" rows="8">' . e($values['domains']) . '</textarea></label>';
 echo '<small data-http>Mỗi dòng một tên miền. Hỗ trợ wildcard dạng <code>*.example.com</code>.</small>';
-echo '<label for="listen" data-tcp>Cổng lắng nghe TCP</label>';
-echo '<input type="number" id="listen" name="listen" min="1" max="65535" value="' . e($values['listen']) . '" data-tcp>';
+echo '<label data-tcp>Cổng lắng nghe TCP';
+echo '<input type="number" name="listen" min="1" max="65535" value="' . e($values['listen']) . '"></label>';
 echo '<small data-tcp>HAProxy lắng nghe trên mọi địa chỉ của máy chủ. Stream không dùng tên miền.</small>';
 
-echo '<label for="to">Đích</label>';
-echo '<input type="text" id="to" name="to" value="' . e($values['to']) . '" required>';
+echo '<label>Đích';
+echo '<input name="to" value="' . e($values['to']) . '" required></label>';
 echo '<small data-for="proxy">Proxy dùng URL có cổng, ví dụ <code>https://example.com:443</code>.</small>';
 echo '<small data-for="static">Đường dẫn <code>/static</code> tương ứng với <code>/home/www/static</code>.</small>';
 echo '<small data-for="stream">Stream dùng địa chỉ TCP dạng <code>host:port</code>.</small>';
-echo '<button class="btn" type="submit">' . ($editing ? 'Lưu' : 'Thêm') . '</button>';
+echo '<button>' . ($editing ? 'Lưu' : 'Thêm') . '</button>';
 echo '</form>';
-echo '</section>';
 
 require __DIR__ . '/_footer.php';

@@ -11,9 +11,9 @@ if ($domain === null) {
 
     echo '<header>';
     echo '<h1>Sửa cấu hình</h1>';
-    echo '<a class="btn" data-variant="outline" href="index.php">Quay lại</a>';
+    echo '<a href="index.php">Quay lại</a>';
     echo '</header>';
-    echo '<div class="alert" data-type="danger" role="alert">Không tìm thấy domain.</div>';
+    echo '<div class="alert danger" role="alert">Không tìm thấy domain.</div>';
 
     require __DIR__ . '/_footer.php';
     exit;
