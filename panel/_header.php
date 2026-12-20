@@ -5,13 +5,7 @@ if (!defined('MIZ_BOOTSTRAPPED')) {
 }
 
 $title = $title ?? 'Miz HProxy';
-$active = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $css_version = (int) (@filemtime(__DIR__ . '/panel.css') ?: 0);
-
-$domains_active = in_array($active, ['index.php', 'add.php', 'edit.php'], true);
-$stats_active = $active === 'stats.php';
-$tasks_active = $active === 'task.php';
-$settings_active = $active === 'setting.php';
 
 echo '<!doctype html>';
 echo '<html lang="vi">';
@@ -30,10 +24,10 @@ echo '<button class="menu-toggle" type="button" aria-controls="main-nav" aria-ex
 echo '<span aria-hidden="true"></span>';
 echo '</button>';
 echo '<ul class="menu" id="main-nav">';
-echo '<li><a href="index.php"' . ($domains_active ? ' aria-current="page"' : '') . '>Domains</a></li>';
-echo '<li><a href="stats.php"' . ($stats_active ? ' aria-current="page"' : '') . '>Stats</a></li>';
-echo '<li><a href="task.php"' . ($tasks_active ? ' aria-current="page"' : '') . '>Tasks</a></li>';
-echo '<li><a href="setting.php"' . ($settings_active ? ' aria-current="page"' : '') . '>Settings</a></li>';
+echo '<li><a href="index.php">Domains</a></li>';
+echo '<li><a href="stats.php">Stats</a></li>';
+echo '<li><a href="task.php">Tasks</a></li>';
+echo '<li><a href="setting.php">Settings</a></li>';
 echo '</ul>';
 echo '</nav>';
 echo '</header>';

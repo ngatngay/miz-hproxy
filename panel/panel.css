@@ -197,10 +197,6 @@ main {
   color: rgba(255, 255, 255, .75);
 }
 
-.menu a[aria-current="page"] {
-  color: #fff;
-}
-
 .menu-toggle {
   display: none;
   align-items: center;
