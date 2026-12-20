@@ -23,8 +23,6 @@ if (is_logged_in()) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_check();
-
     $password = (string) ($_POST['password'] ?? '');
 
     if (verify_password($password)) {
@@ -50,7 +48,6 @@ if ($error !== '') {
 }
 
 echo '<form method="post" action="login.php" autocomplete="off">';
-echo csrf_field();
 echo '<label for="password">Mật khẩu</label>';
 echo '<input type="password" id="password" name="password" required autofocus>';
 echo '<button class="btn" type="submit">Đăng nhập</button>';

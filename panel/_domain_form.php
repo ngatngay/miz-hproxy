@@ -21,8 +21,6 @@ $types = [
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_check();
-
     foreach (array_keys($values) as $key) {
         $values[$key] = is_string($_POST[$key] ?? null) ? trim($_POST[$key]) : '';
     }
@@ -101,7 +99,6 @@ if ($errors !== []) {
 
 echo '<section class="card">';
 echo '<form method="post" id="domain-form" action="' . e($action) . '">';
-echo csrf_field();
 echo '<label for="status">Trạng thái</label>';
 echo '<select id="status" name="status">';
 echo '<option value="on"' . ($values['status'] === 'on' ? ' selected' : '') . '>Bật</option>';
