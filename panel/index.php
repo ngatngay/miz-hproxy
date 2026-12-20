@@ -18,42 +18,41 @@ if ($using_default_password) {
 }
 
 if ($domains === []) {
-    echo '<p class="card empty">Chưa có cấu hình nào.</p>';
+    echo '<p class="empty">Chưa có cấu hình nào.</p>';
 } else {
-    // One card per record; cards always stack in a single column.
+    echo '<div class="domain-list">';
     foreach ($domains as $domain) {
         $record_id = (int) $domain['id'];
-        $target = $domain['data']['to'];
         $names = $domain['domains'];
         $status = $domain['status'];
         $stream = $domain['type'] === 'stream';
 
-        echo '<article class="card">';
-        echo '<p>';
-        echo '<span class="pill" data-kind="' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
-        echo '<span class="pill" data-kind="type">' . e($domain['type']) . '</span>';
+        echo '<article class="domain-item">';
+        echo '<p class="domain-names">';
 
         if ($stream) {
-            echo '<span class="pill" data-kind="domain">' . e('TCP :' . $domain['data']['listen']) . '</span>';
+            echo '<span>' . e('TCP :' . $domain['data']['listen']) . '</span>';
         } else {
             foreach ($names as $name) {
                 $host = str_starts_with($name, '*.') ? substr($name, 2) : $name;
-                echo '<a class="pill" data-kind="domain" href="https://' . e($host) . '" target="_blank" rel="noopener noreferrer" title="Mở ' . e($name) . '">' . e($name) . '</a>';
+                echo '<a href="https://' . e($host) . '" target="_blank" rel="noopener noreferrer" title="Mở ' . e($name) . '">' . e($name) . '</a>';
             }
         }
 
         echo '</p>';
-        echo '<p>';
-
-        echo '<span class="pill" data-kind="backend" title="' . e($target) . '">' . e($target) . '</span>';
-
+        echo '<div class="domain-footer">';
+        echo '<p class="domain-meta">';
+        echo '<span class="pill" data-kind="' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
+        echo '<span class="pill" data-kind="type">' . e($domain['type']) . '</span>';
         echo '</p>';
-        echo '<footer>';
-        echo '<a class="btn" data-variant="outline-primary" href="domain-edit.php?id=' . $record_id . '">Sửa</a>';
-        echo '<a class="btn" data-variant="outline-danger" href="domain-delete.php?id=' . $record_id . '">Xóa</a>';
-        echo '</footer>';
+        echo '<div class="domain-actions">';
+        echo '<a href="domain-edit.php?id=' . $record_id . '">Sửa</a>';
+        echo '<a class="text-danger" href="domain-delete.php?id=' . $record_id . '">Xóa</a>';
+        echo '</div>';
+        echo '</div>';
         echo '</article>';
     }
+    echo '</div>';
 }
 
 require __DIR__ . '/_footer.php';
