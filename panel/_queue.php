@@ -17,41 +17,6 @@ function qlog(string $message): void
     @file_put_contents(MIZ_QUEUE_LOG, $line, FILE_APPEND | LOCK_EX);
 }
 
-function acme_cert_file(string $domain): string
-{
-    return MIZ_ACME_HOME . '/' . $domain . '_ecc/fullchain.cer';
-}
-
-function acme_key_file(string $domain): string
-{
-    return MIZ_ACME_HOME . '/' . $domain . '_ecc/' . $domain . '.key';
-}
-
-function acme_issue_cert(string $domain): bool
-{
-    qlog("Yêu cầu SSL cho {$domain}.");
-
-    $cmd = MIZ_ACME_CMD
-        . ' --issue'
-        . ' -d ' . escapeshellarg($domain);
-
-    $output = [];
-    $exit_code = 0;
-    exec($cmd . ' 2>&1', $output, $exit_code);
-
-    if (
-        $exit_code !== 0
-        || !is_file(acme_key_file($domain))
-        || !is_file(acme_cert_file($domain))
-    ) {
-        qlog("Không lấy được SSL cho {$domain}: " . implode(' ', array_slice($output, -10)));
-        return false;
-    }
-
-    qlog("Đã lấy SSL cho {$domain}.");
-    return true;
-}
-
 $last_updated = 0;
 
 @file_put_contents(MIZ_QUEUE_LOG, '', LOCK_EX);
@@ -75,7 +40,16 @@ while (true) {
             throw new RuntimeException('Không đọc được template haproxy.cfg hoặc apache-vhost.conf.');
         }
 
-        $keepalive = keepalive_timeout_value();
+        $keepalive = trim((string) get_setting('client_keepalive_timeout', '60'));
+
+        if (preg_match('/^\d+(ms|s|m|h|d)?$/', $keepalive) !== 1) {
+            $keepalive = '60';
+        }
+
+        if (preg_match('/^\d+$/', $keepalive)) {
+            $keepalive .= 's';
+        }
+
         $cpu_number = (int) trim((string) shell_exec('nproc'));
         $cpu_number = $cpu_number < 1 ? 1 : $cpu_number;
 
@@ -122,10 +96,28 @@ while (true) {
                     continue;
                 }
 
-                $cert = acme_cert_file($domain);
+                $cert = MIZ_ACME_HOME . '/' . $domain . '_ecc/fullchain.cer';
 
                 if (!is_file($cert)) {
-                    acme_issue_cert($domain);
+                    qlog("Yêu cầu SSL cho {$domain}.");
+
+                    $cmd = MIZ_ACME_CMD
+                        . ' --issue'
+                        . ' -d ' . escapeshellarg($domain);
+
+                    $output = [];
+                    $exit_code = 0;
+                    exec($cmd . ' 2>&1', $output, $exit_code);
+
+                    if (
+                        $exit_code !== 0
+                        || !is_file(MIZ_ACME_HOME . '/' . $domain . '_ecc/' . $domain . '.key')
+                        || !is_file($cert)
+                    ) {
+                        qlog("Không lấy được SSL cho {$domain}: " . implode(' ', array_slice($output, -10)));
+                    } else {
+                        qlog("Đã lấy SSL cho {$domain}.");
+                    }
                 }
             }
 

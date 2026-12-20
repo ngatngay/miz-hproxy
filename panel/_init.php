@@ -55,31 +55,6 @@ function get_domains(): array
     return array_map('decode_domain', db()->query('SELECT * FROM domains ORDER BY id')->fetchAll());
 }
 
-function save_domain(?int $id, array $domains, string $status, string $type, array $data): void
-{
-    $now = time();
-    $params = [
-        ':domains' => $domains === [] ? '' : "\n" . implode("\n", $domains) . "\n",
-        ':status' => $status,
-        ':type' => $type,
-        ':data' => json_encode($data),
-        ':date_updated' => $now,
-    ];
-
-    if ($id === null) {
-        $sql = 'INSERT INTO domains (domains, status, type, data, date_created, date_updated)
-                VALUES (:domains, :status, :type, :data, :date_created, :date_updated)';
-        $params[':date_created'] = $now;
-    } else {
-        $sql = 'UPDATE domains SET domains = :domains, status = :status, type = :type,
-                data = :data, date_updated = :date_updated WHERE id = :id';
-        $params[':id'] = $id;
-    }
-
-    db()->prepare($sql)->execute($params);
-    touch_updated();
-}
-
 function has_setting(string $key): bool
 {
     $stmt = db()->prepare('SELECT 1 FROM settings WHERE "key" = :key LIMIT 1');
@@ -123,23 +98,6 @@ function e($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-function redirect(string $url): void
-{
-    header('Location: ' . $url);
-    exit;
-}
-
-function verify_password(string $password): bool
-{
-    $stored = (string) get_setting('password', '');
-
-    if ($stored === '') {
-        return false;
-    }
-
-    return password_verify($password, $stored);
-}
-
 function normalize_domains(string $input): array
 {
     $lines = preg_split('/\r\n|\r|\n/', $input) ?: [];
@@ -175,112 +133,6 @@ function is_valid_domain(string $domain): bool
         '/^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))*$/',
         $host
     ) === 1;
-}
-
-function validate_domains(string $input): array
-{
-    $domains = normalize_domains($input);
-    $errors = [];
-
-    if ($domains === []) {
-        $errors[] = 'Vui lòng nhập ít nhất một domain.';
-    }
-
-    foreach ($domains as $domain) {
-        if (!is_valid_domain($domain)) {
-            $errors[] = 'Domain không hợp lệ: ' . $domain;
-        }
-    }
-
-    return [$domains, $errors];
-}
-
-function validate_unique_domains(array $domains, ?int $id): ?string
-{
-    // Mỗi tên được lưu giữa hai ký tự LF, kể cả tên đầu và cuối.
-    $stmt = db()->prepare(
-        'SELECT id FROM domains
-         WHERE id IS NOT :id AND domains LIKE :domain
-         LIMIT 1'
-    );
-
-    foreach ($domains as $domain) {
-        $stmt->execute([':id' => $id, ':domain' => "%\n{$domain}\n%"]);
-        $owner = $stmt->fetchColumn();
-        if ($owner !== false) {
-            return "Tên miền {$domain} đã có trong cấu hình #{$owner}.";
-        }
-    }
-
-    return null;
-}
-
-function validate_backend(string $type, string $to): ?string
-{
-    if ($type === 'static') {
-        if (str_contains($to, '..') || !preg_match('#^/[A-Za-z0-9._/-]*$#D', $to)) {
-            return 'Đường dẫn tĩnh không hợp lệ.';
-        }
-
-        return null;
-    }
-
-    $pattern = match ($type) {
-        'proxy' => '#^https?://([a-z0-9.-]+):([0-9]{1,5})$#iD',
-        'stream' => '#^([a-z0-9.-]+):([0-9]{1,5})$#iD',
-    };
-
-    if (!preg_match($pattern, $to, $parts) || !is_valid_domain(strtolower($parts[1]))) {
-        return $type === 'proxy'
-            ? 'Proxy cần URL dạng http(s)://host:port.'
-            : 'Stream cần địa chỉ dạng host:port.';
-    }
-
-    if ((int) $parts[2] < 1 || (int) $parts[2] > 65535) {
-        return 'Cổng đích phải từ 1 đến 65535.';
-    }
-
-    return null;
-}
-
-function validate_stream_port(string $listen, string $status, ?int $id): ?string
-{
-    if (!preg_match('/^[1-9][0-9]{0,4}$/D', $listen) || (int) $listen > 65535) {
-        return 'Cổng lắng nghe phải từ 1 đến 65535.';
-    }
-
-    $port = (int) $listen;
-    if (in_array($port, [80, 443, 2087, 18080, 18081, 18082, 19869], true)) {
-        return 'Cổng này được dành cho dịch vụ của Miz HProxy.';
-    }
-
-    if ($status === 'on') {
-        $stmt = db()->prepare('SELECT id, data FROM domains WHERE type = :type AND status = :status');
-        $stmt->execute([':type' => 'stream', ':status' => 'on']);
-
-        foreach ($stmt as $row) {
-            if ((int) $row['id'] !== $id && json_decode($row['data'], true)['listen'] === $port) {
-                return 'Cổng lắng nghe đã được dùng bởi stream #' . $row['id'] . '.';
-            }
-        }
-    }
-
-    return null;
-}
-
-function keepalive_timeout_value(): string
-{
-    $value = trim((string) get_setting('client_keepalive_timeout', '60'));
-
-    if (preg_match('/^\d+(ms|s|m|h|d)?$/', $value) !== 1) {
-        $value = '60';
-    }
-
-    if (preg_match('/^\d+$/', $value)) {
-        $value .= 's';
-    }
-
-    return $value;
 }
 
 // Bootstrap database schema and defaults.
@@ -320,8 +172,9 @@ if (PHP_SAPI !== 'cli') {
 
     $username = $_SERVER['PHP_AUTH_USER'] ?? '';
     $password = $_SERVER['PHP_AUTH_PW'] ?? '';
+    $stored = $username === 'admin' ? (string) get_setting('password', '') : '';
 
-    if ($username !== 'admin' || !verify_password($password)) {
+    if ($stored === '' || !password_verify($password, $stored)) {
         header('WWW-Authenticate: Basic realm="Miz HProxy"', true, 401);
         header('Content-Type: text/plain; charset=utf-8');
         exit('Yêu cầu xác thực.');
