@@ -16,19 +16,11 @@ echo '<link rel="stylesheet" href="panel.css?v=' . MIZ_VERSION . '">';
 echo '</head>';
 echo '<body>';
 
-echo '<header class="topbar">';
-echo '<nav aria-label="Chính">';
+echo '<nav class="topbar" aria-label="Chính">';
 echo '<a class="brand" href="index.php">Miz HProxy</a>';
-echo '<button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Mở menu">';
-echo '<span aria-hidden="true"></span>';
-echo '</button>';
-echo '<ul class="menu" id="main-nav">';
-echo '<li><a href="index.php">Domains</a></li>';
-echo '<li><a href="stats.php">Stats</a></li>';
-echo '<li><a href="task.php">Tasks</a></li>';
-echo '<li><a href="setting.php">Settings</a></li>';
-echo '</ul>';
+echo '<a href="index.php">Domains</a>';
+echo '<a href="stats.php">Stats</a>';
+echo '<a href="task.php">Tasks</a>';
+echo '<a href="setting.php">Settings</a>';
 echo '</nav>';
-echo '</header>';
-
-echo '<main id="main">';
+echo '<main>';

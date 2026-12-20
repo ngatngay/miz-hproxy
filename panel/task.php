@@ -20,10 +20,8 @@ require __DIR__ . '/_header.php';
 
 echo '<header>';
 echo '<h1>Queue log</h1>';
-echo '<small id="queue-status">Đang tải...</small>';
+echo '<small id="queue-status" hidden>Đang tải...</small>';
 echo '</header>';
-echo '<section class="card log">';
 echo '<pre id="queue-log" tabindex="0" aria-label="Nhật ký queue">Chưa có log.</pre>';
-echo '</section>';
 
 require __DIR__ . '/_footer.php';

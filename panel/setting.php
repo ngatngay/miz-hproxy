@@ -49,18 +49,16 @@ $updated_at = is_numeric($updated) ? date('Y-m-d H:i:s', (int) $updated) : '-';
 $title = 'Settings';
 require __DIR__ . '/_header.php';
 
-echo '<header>';
 echo '<h1>Settings</h1>';
-echo '</header>';
 
 if ($changed === true) {
-    echo '<div class="alert" data-type="success" role="alert">Đã lưu cài đặt.</div>';
+    echo '<div class="alert success" role="alert">Đã lưu cài đặt.</div>';
 } elseif ($changed === false) {
-    echo '<div class="alert" data-type="info" role="alert">Không có thay đổi.</div>';
+    echo '<div class="alert" role="alert">Không có thay đổi.</div>';
 }
 
 if ($errors !== []) {
-    echo '<div class="alert" data-type="danger" role="alert">';
+    echo '<div class="alert danger" role="alert">';
     echo '<ul>';
     foreach ($errors as $error) {
         echo '<li>' . e($error) . '</li>';
@@ -70,21 +68,18 @@ if ($errors !== []) {
 }
 
 if ($using_default_password) {
-    echo '<div class="alert" data-type="warning">Bạn đang dùng mật khẩu mặc định, hãy đổi mật khẩu bên dưới.</div>';
+    echo '<div class="alert warning">Bạn đang dùng mật khẩu mặc định, hãy đổi mật khẩu bên dưới.</div>';
 }
 
-echo '<div class="split">';
-echo '<section class="card">';
 echo '<form method="post" action="setting.php" autocomplete="off">';
-echo '<label for="client_keepalive_timeout">client_keepalive_timeout</label>';
-echo '<input type="text" id="client_keepalive_timeout" name="client_keepalive_timeout" value="' . e($keepalive) . '" required>';
+echo '<label>client_keepalive_timeout';
+echo '<input name="client_keepalive_timeout" value="' . e($keepalive) . '" required></label>';
 echo '<small>Giá trị số thuần sẽ được hiểu là giây, ví dụ <code>60</code> → <code>60s</code>.</small>';
-echo '<label for="password">Mật khẩu mới</label>';
-echo '<input type="password" id="password" name="password" autocomplete="new-password" placeholder="Để trống nếu không đổi">';
-echo '<button class="btn" type="submit">Lưu</button>';
+echo '<label>Mật khẩu mới';
+echo '<input type="password" name="password" autocomplete="new-password" placeholder="Để trống nếu không đổi"></label>';
+echo '<button>Lưu</button>';
 echo '</form>';
-echo '</section>';
-echo '<section class="card">';
+echo '<section class="setting-info">';
 echo '<h2>Thông tin</h2>';
 echo '<dl>';
 echo '<dt>Cập nhật gần nhất</dt>';
@@ -93,6 +88,5 @@ echo '<dt>Queue</dt>';
 echo '<dd>Tự động generate config mỗi 5 giây khi có thay đổi.</dd>';
 echo '</dl>';
 echo '</section>';
-echo '</div>';
 
 require __DIR__ . '/_footer.php';

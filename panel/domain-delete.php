@@ -22,13 +22,13 @@ require __DIR__ . '/_header.php';
 
 echo '<header>';
 echo '<h1>Xóa cấu hình</h1>';
-echo '<a class="back-link" href="index.php">Quay lại</a>';
+echo '<a href="index.php">Quay lại</a>';
 echo '</header>';
 
 if ($domain === null) {
-    echo '<div class="alert" data-type="danger" role="alert">Không tìm thấy domain để xóa.</div>';
+    echo '<div class="alert danger" role="alert">Không tìm thấy domain để xóa.</div>';
 } else {
-    echo '<div class="alert" data-type="warning">Bạn có chắc muốn xóa cấu hình này?</div>';
+    echo '<div class="alert warning">Bạn có chắc muốn xóa cấu hình này?</div>';
     $status = $domain['status'];
 
     echo '<article class="domain-item">';
@@ -44,15 +44,13 @@ if ($domain === null) {
 
     echo '</p>';
     echo '<p class="domain-meta">';
-    echo '<span class="pill" data-kind="' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
-    echo '<span class="domain-separator" aria-hidden="true">&bull;</span>';
-    echo '<span class="pill" data-kind="type">' . e($domain['type']) . '</span>';
+    echo '<span class="status-' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
+    echo ' &bull; ';
+    echo '<span class="domain-type">' . e($domain['type']) . '</span>';
     echo '</p>';
-    echo '<footer class="domain-footer">';
     echo '<form method="post" action="domain-delete.php?id=' . $id . '">';
-    echo '<button class="btn" data-variant="outline-danger" type="submit">Xóa</button>';
+    echo '<button class="danger">Xóa</button>';
     echo '</form>';
-    echo '</footer>';
     echo '</article>';
 }
 
