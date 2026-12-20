@@ -46,6 +46,30 @@
     });
   });
 
+  /* Domain and TCP inputs */
+  const domainForm = document.getElementById('domain-form');
+  if (domainForm) {
+    const { type, domains, listen, to } = domainForm.elements;
+    const updateFields = () => {
+      const stream = type.value === 'stream';
+      domains.disabled = stream;
+      domains.required = !stream;
+      listen.disabled = !stream;
+      listen.required = stream;
+      to.placeholder = type.selectedOptions[0].dataset.example;
+
+      domainForm.querySelectorAll('[data-http], [data-tcp], [data-for]').forEach((field) => {
+        const show = field.dataset.for
+          ? field.dataset.for === type.value
+          : field.hasAttribute('data-tcp') === stream;
+        field.style.display = show ? '' : 'none';
+      });
+    };
+
+    type.addEventListener('change', updateFields);
+    updateFields();
+  }
+
   /* Live queue log */
   const log = document.getElementById('queue-log');
   const status = document.getElementById('queue-status');

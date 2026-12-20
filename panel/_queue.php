@@ -89,12 +89,25 @@ while (true) {
         foreach (get_domains() as $row) {
             $id = (int) $row['id'];
 
-            if ((int) $row['status'] === 0) {
+            if ($row['status'] !== 'on') {
                 qlog("Bỏ qua domain #{$id}: trạng thái tắt.");
                 continue;
             }
 
-            $domain_names = normalize_domains((string) $row['from']);
+            $data = $row['data'];
+            if ($row['type'] === 'stream') {
+                $backend .= "listen miz_stream_{$id}\n";
+                $backend .= "    mode tcp\n";
+                $backend .= "    bind :{$data['listen']}\n";
+                $backend .= "    server upstream {$data['to']} check\n\n";
+                continue;
+            }
+
+            $domain_names = $row['domains'];
+            $target = match ($row['type']) {
+                'proxy' => parse_url($data['to']),
+                'static' => ['scheme' => 'http', 'host' => '127.0.0.1', 'port' => 18080],
+            };
 
             // SSL: mỗi domain unique chỉ xử lý một lần.
             foreach ($domain_names as $domain) {
@@ -103,11 +116,6 @@ while (true) {
                 }
 
                 $domains[$domain] = true;
-
-                if (!is_valid_domain($domain)) {
-                    qlog("Bỏ qua domain không hợp lệ #{$id}: {$domain}");
-                    continue;
-                }
 
                 if (str_starts_with($domain, '*.')) {
                     qlog("Bỏ qua SSL wildcard {$domain}, cần cấp thủ công.");
@@ -121,29 +129,10 @@ while (true) {
                 }
             }
 
-            try {
-                $target = parse_backend((string) $row['to']);
-            } catch (InvalidArgumentException $e) {
-                qlog("Bỏ qua domain #{$id}: " . $e->getMessage());
-                continue;
-            }
-
-            $valid_domains = [];
-
-            foreach ($domain_names as $domain) {
-                if (is_valid_domain($domain)) {
-                    $valid_domains[] = $domain;
-                }
-            }
-
-            if ($valid_domains === []) {
-                continue;
-            }
-
             // HAProxy: ACL + backend.
             $acl = 'miz_acl_' . $id;
 
-            foreach ($valid_domains as $domain) {
+            foreach ($domain_names as $domain) {
                 if (str_starts_with($domain, '*.')) {
                     $frontend .= "    acl {$acl} ssl_fc_sni -m end " . substr($domain, 1) . "\n";
                 } else {
@@ -153,10 +142,10 @@ while (true) {
 
             $frontend .= "    use_backend miz_backend_{$id} if {$acl}\n\n";
 
-            $ssl_option = $target['scheme'] === 'https' ? ' ssl verify none sni ssl_fc_sni' : '';
+            $ssl_option = strtolower($target['scheme']) === 'https' ? ' ssl verify none sni ssl_fc_sni' : '';
 
             $backend .= "backend miz_backend_{$id}\n";
-            $backend .= '    description ' . implode(', ', $valid_domains) . "\n";
+            $backend .= '    description ' . implode(', ', $domain_names) . "\n";
             $backend .= "    mode http\n";
             $backend .= "    option forwardfor except 127.0.0.1\n";
             $backend .= "    http-reuse always\n";
@@ -168,11 +157,11 @@ while (true) {
             $backend .= "\n\n";
 
             // Apache vhost cho backend static.
-            if ($target['path'] === null) {
+            if ($row['type'] !== 'static') {
                 continue;
             }
 
-            $dir = rtrim('/home/www/' . trim($target['path'], '/'), '/');
+            $dir = rtrim('/home/www/' . trim($data['to'], '/'), '/');
 
             if (!is_dir($dir)) {
                 mkdir($dir, 0755, true);
@@ -183,7 +172,7 @@ while (true) {
 
             $vhost = str_replace(
                 ['{{ domain }}', '{{ domains }}', '{{ dir }}'],
-                [$valid_domains[0], implode(' ', $valid_domains), $dir],
+                [$domain_names[0], implode(' ', $domain_names), $dir],
                 $apache_tpl
             );
 

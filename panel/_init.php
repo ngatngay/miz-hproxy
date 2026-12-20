@@ -31,18 +31,51 @@ function db(): PDO
     return $pdo;
 }
 
+function decode_domain(array $row): array
+{
+    $row['domains'] = normalize_domains($row['domains']);
+    $row['data'] = json_decode($row['data'], true);
+
+    return $row;
+}
+
 function get_domain(int $id): ?array
 {
     $stmt = db()->prepare('SELECT * FROM domains WHERE id = :id LIMIT 1');
     $stmt->execute([':id' => $id]);
     $row = $stmt->fetch();
 
-    return $row === false ? null : $row;
+    return $row === false ? null : decode_domain($row);
 }
 
 function get_domains(): array
 {
-    return db()->query('SELECT * FROM domains ORDER BY id')->fetchAll();
+    return array_map('decode_domain', db()->query('SELECT * FROM domains ORDER BY id')->fetchAll());
+}
+
+function save_domain(?int $id, array $domains, string $status, string $type, array $data): void
+{
+    $now = time();
+    $params = [
+        ':domains' => $domains === [] ? '' : "\n" . implode("\n", $domains) . "\n",
+        ':status' => $status,
+        ':type' => $type,
+        ':data' => json_encode($data),
+        ':date_updated' => $now,
+    ];
+
+    if ($id === null) {
+        $sql = 'INSERT INTO domains (domains, status, type, data, date_created, date_updated)
+                VALUES (:domains, :status, :type, :data, :date_created, :date_updated)';
+        $params[':date_created'] = $now;
+    } else {
+        $sql = 'UPDATE domains SET domains = :domains, status = :status, type = :type,
+                data = :data, date_updated = :date_updated WHERE id = :id';
+        $params[':id'] = $id;
+    }
+
+    db()->prepare($sql)->execute($params);
+    touch_updated();
 }
 
 function has_setting(string $key): bool
@@ -151,10 +184,10 @@ function normalize_domains(string $input): array
         }
 
         $line = strtolower($line);
-        $domains[$line] = true;
+        $domains[$line] = $line;
     }
 
-    return array_keys($domains);
+    return array_values($domains);
 }
 
 function is_valid_domain(string $domain): bool
@@ -193,47 +226,74 @@ function validate_domains(string $input): array
     return [$domains, $errors];
 }
 
-function parse_backend(string $input): array
+function validate_unique_domains(array $domains, ?int $id): ?string
 {
-    $input = trim($input);
+    // Mỗi tên được lưu giữa hai ký tự LF, kể cả tên đầu và cuối.
+    $stmt = db()->prepare(
+        'SELECT id FROM domains
+         WHERE id IS NOT :id AND domains LIKE :domain
+         LIMIT 1'
+    );
 
-    if ($input !== '' && $input[0] === '/') {
-        if (str_contains($input, '..') || preg_match('#^/[A-Za-z0-9._/-]*$#', $input) !== 1) {
-            throw new InvalidArgumentException('Đường dẫn tĩnh không hợp lệ.');
+    foreach ($domains as $domain) {
+        $stmt->execute([':id' => $id, ':domain' => "%\n{$domain}\n%"]);
+        $owner = $stmt->fetchColumn();
+        if ($owner !== false) {
+            return "Tên miền {$domain} đã có trong cấu hình #{$owner}.";
         }
-
-        return [
-            'scheme' => 'http',
-            'host' => '127.0.0.1',
-            'port' => 18080,
-            'path' => $input,
-        ];
     }
 
-    if (preg_match('#^(https?)://([a-z0-9.-]+):(\d{1,5})$#i', $input, $m)) {
-        $port = (int) $m[3];
-
-        if ($port < 1 || $port > 65535) {
-            throw new InvalidArgumentException('Port backend không hợp lệ.');
-        }
-
-        return [
-            'scheme' => strtolower($m[1]),
-            'host' => $m[2],
-            'port' => $port,
-            'path' => null,
-        ];
-    }
-
-    throw new InvalidArgumentException('URL đích phải là /duong-dan hoặc http(s)://host:port.');
+    return null;
 }
 
-function validate_backend(string $input): ?string
+function validate_backend(string $type, string $to): ?string
 {
-    try {
-        parse_backend($input);
-    } catch (InvalidArgumentException $e) {
-        return $e->getMessage();
+    if ($type === 'static') {
+        if (str_contains($to, '..') || !preg_match('#^/[A-Za-z0-9._/-]*$#D', $to)) {
+            return 'Đường dẫn tĩnh không hợp lệ.';
+        }
+
+        return null;
+    }
+
+    $pattern = match ($type) {
+        'proxy' => '#^https?://([a-z0-9.-]+):([0-9]{1,5})$#iD',
+        'stream' => '#^([a-z0-9.-]+):([0-9]{1,5})$#iD',
+    };
+
+    if (!preg_match($pattern, $to, $parts) || !is_valid_domain(strtolower($parts[1]))) {
+        return $type === 'proxy'
+            ? 'Proxy cần URL dạng http(s)://host:port.'
+            : 'Stream cần địa chỉ dạng host:port.';
+    }
+
+    if ((int) $parts[2] < 1 || (int) $parts[2] > 65535) {
+        return 'Cổng đích phải từ 1 đến 65535.';
+    }
+
+    return null;
+}
+
+function validate_stream_port(string $listen, string $status, ?int $id): ?string
+{
+    if (!preg_match('/^[1-9][0-9]{0,4}$/D', $listen) || (int) $listen > 65535) {
+        return 'Cổng lắng nghe phải từ 1 đến 65535.';
+    }
+
+    $port = (int) $listen;
+    if (in_array($port, [80, 443, 2087, 18080, 18081, 18082, 19869], true)) {
+        return 'Cổng này được dành cho dịch vụ của Miz HProxy.';
+    }
+
+    if ($status === 'on') {
+        $stmt = db()->prepare('SELECT id, data FROM domains WHERE type = :type AND status = :status');
+        $stmt->execute([':type' => 'stream', ':status' => 'on']);
+
+        foreach ($stmt as $row) {
+            if ((int) $row['id'] !== $id && json_decode($row['data'], true)['listen'] === $port) {
+                return 'Cổng lắng nghe đã được dùng bởi stream #' . $row['id'] . '.';
+            }
+        }
     }
 
     return null;
@@ -256,18 +316,21 @@ function keepalive_timeout_value(): string
 
 // Bootstrap database schema and defaults.
 db()->exec(
-    'CREATE TABLE IF NOT EXISTS domains (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        "from" TEXT NOT NULL DEFAULT \'\',
-        "to" TEXT NOT NULL DEFAULT \'\',
-        status INTEGER NOT NULL DEFAULT 1
+    'CREATE TABLE IF NOT EXISTS `domains` (
+        `id` INTEGER PRIMARY KEY AUTOINCREMENT,
+        `domains` TEXT NOT NULL DEFAULT \'\',
+        `status` TEXT NOT NULL DEFAULT \'on\',
+        `type` TEXT NOT NULL,
+        `data` TEXT NOT NULL,
+        `date_created` INTEGER NOT NULL,
+        `date_updated` INTEGER NOT NULL
     )'
 );
 
 db()->exec(
-    'CREATE TABLE IF NOT EXISTS settings (
-        "key" TEXT PRIMARY KEY,
-        "value" TEXT
+    'CREATE TABLE IF NOT EXISTS `settings` (
+        `key` TEXT PRIMARY KEY,
+        `value` TEXT
     )'
 );
 

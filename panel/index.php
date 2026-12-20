@@ -10,7 +10,7 @@ require __DIR__ . '/_header.php';
 
 echo '<header>';
 echo '<h1>Domains</h1>';
-echo '<a class="btn" href="add.php">Thêm domain</a>';
+echo '<a class="btn" href="add.php">Thêm cấu hình</a>';
 echo '</header>';
 
 if ($using_default_password) {
@@ -18,23 +18,25 @@ if ($using_default_password) {
 }
 
 if ($domains === []) {
-    echo '<p class="card empty">Chưa có domain nào.</p>';
+    echo '<p class="card empty">Chưa có cấu hình nào.</p>';
 } else {
     // One card per record; cards always stack in a single column.
     foreach ($domains as $domain) {
         $record_id = (int) $domain['id'];
-        $target = (string) $domain['to'];
-        $names = normalize_domains((string) $domain['from']);
-        $status = (int) $domain['status'];
-        $confirm = 'Xóa record #' . $record_id . '? Các domain: '
-            . ($names === [] ? '(không có domain)' : implode(', ', $names));
+        $target = $domain['data']['to'];
+        $names = $domain['domains'];
+        $status = $domain['status'];
+        $stream = $domain['type'] === 'stream';
+        $source = $stream ? 'TCP :' . $domain['data']['listen'] : implode(', ', $names);
+        $confirm = 'Xóa cấu hình #' . $record_id . ' (' . $source . ')?';
 
         echo '<article class="card">';
         echo '<p>';
-        echo '<span class="pill" data-kind="' . ($status === 1 ? 'on' : 'off') . '">' . ($status === 1 ? 'Bật' : 'Tắt') . '</span>';
+        echo '<span class="pill" data-kind="' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
+        echo '<span class="pill">' . e($domain['type']) . '</span>';
 
-        if ($names === []) {
-            echo '<small>(không có domain)</small>';
+        if ($stream) {
+            echo '<span class="pill" data-kind="domain">' . e($source) . '</span>';
         } else {
             foreach ($names as $name) {
                 $host = str_starts_with($name, '*.') ? substr($name, 2) : $name;
@@ -45,11 +47,7 @@ if ($domains === []) {
         echo '</p>';
         echo '<p>';
 
-        if ($target === '') {
-            echo '<small>(chưa có URL đích)</small>';
-        } else {
-            echo '<span class="pill" data-kind="backend" title="' . e($target) . '">' . e($target) . '</span>';
-        }
+        echo '<span class="pill" data-kind="backend" title="' . e($target) . '">' . e($target) . '</span>';
 
         echo '</p>';
         echo '<footer>';
