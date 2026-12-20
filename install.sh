@@ -51,13 +51,13 @@ chmod 750 /var/lib/haproxy/certs
 chown haproxy:haproxy /var/lib/haproxy/certs
 
 openssl req -x509 -newkey rsa:2048 -nodes \
-  -keyout /miz-hproxy/data/cert.key \
-  -out /miz-hproxy/data/cert.crt \
+  -keyout /miz-hproxy/data/default-cert.key \
+  -out /miz-hproxy/data/default-cert.crt \
   -days 3650 \
   -subj "/CN=localhost"
 
-chmod 600 /miz-hproxy/data/cert.key
-cat /miz-hproxy/data/cert.crt /miz-hproxy/data/cert.key > /var/lib/haproxy/certs/0.pem
+chmod 600 /miz-hproxy/data/default-cert.key
+cat /miz-hproxy/data/default-cert.crt /miz-hproxy/data/default-cert.key > /var/lib/haproxy/certs/0.pem
 
 
 # >> setup admin queue service
