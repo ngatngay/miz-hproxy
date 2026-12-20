@@ -22,23 +22,11 @@ function db(): PDO
 {
     static $pdo = null;
 
-    if ($pdo instanceof PDO) {
-        return $pdo;
+    if ($pdo === null) {
+        $pdo = new PDO('sqlite:' . MIZ_DB, null, null, [
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
     }
-
-    if (!is_dir(MIZ_DATA) && !mkdir(MIZ_DATA, 0750, true) && !is_dir(MIZ_DATA)) {
-        throw new RuntimeException('Cannot create data directory: ' . MIZ_DATA);
-    }
-
-    $pdo = new PDO('sqlite:' . MIZ_DB, null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_TIMEOUT => 5,
-    ]);
-
-    $pdo->exec('PRAGMA journal_mode = WAL');
-    $pdo->exec('PRAGMA busy_timeout = 5000');
-    $pdo->exec('PRAGMA foreign_keys = ON');
 
     return $pdo;
 }
