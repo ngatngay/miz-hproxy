@@ -307,6 +307,9 @@ article.card > footer {
   display: flex;
   flex-direction: column;
   gap: .5rem;
+}
+
+.domain-list > .domain-item {
   padding: .875rem 0;
   border-bottom: 1px solid var(--border);
 }
@@ -317,7 +320,8 @@ article.card > footer {
   min-width: 0;
   gap: .375rem;
   color: var(--primary);
-  font-weight: 600;
+  font-size: small;
+  font-weight: normal;
   overflow-wrap: anywhere;
 }
 
@@ -378,8 +382,20 @@ article.card > footer {
   align-items: center;
   flex-wrap: wrap;
   min-width: 0;
-  gap: .375rem .75rem;
+  gap: .375rem;
   font-size: .875rem;
+}
+
+.domain-meta .pill {
+  text-transform: uppercase;
+}
+
+.domain-separator {
+  color: var(--muted);
+}
+
+.domain-item > footer {
+  margin-top: .5rem;
 }
 
 /* ---------- Inline status and type ---------- */
@@ -401,9 +417,7 @@ article.card > footer {
 }
 
 .pill[data-kind="type"] {
-  padding: 2px 4px;
   color: var(--link);
-  border: 1px solid var(--info);
 }
 
 .pill[data-kind="domain"],
@@ -533,7 +547,8 @@ article.card > footer {
   border-color: var(--danger-text);
 }
 
-article.card .btn {
+article.card .btn,
+.domain-item > footer .btn {
   padding: .25rem .5rem;
   font-size: .875rem;
 }

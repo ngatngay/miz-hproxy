@@ -43,6 +43,7 @@ if ($domains === []) {
         echo '<div class="domain-footer">';
         echo '<p class="domain-meta">';
         echo '<span class="pill" data-kind="' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
+        echo '<span class="domain-separator" aria-hidden="true">&bull;</span>';
         echo '<span class="pill" data-kind="type">' . e($domain['type']) . '</span>';
         echo '</p>';
         echo '<div class="domain-actions">';

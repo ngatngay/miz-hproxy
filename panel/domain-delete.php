@@ -29,20 +29,26 @@ if ($domain === null) {
     echo '<div class="alert" data-type="danger" role="alert">Không tìm thấy domain để xóa.</div>';
 } else {
     echo '<div class="alert" data-type="warning">Bạn có chắc muốn xóa cấu hình này?</div>';
-    echo '<article class="card">';
-    echo '<p>';
-    echo '<span class="pill" data-kind="type">' . e($domain['type']) . '</span>';
+    $status = $domain['status'];
+
+    echo '<article class="domain-item">';
+    echo '<p class="domain-names">';
 
     if ($domain['type'] === 'stream') {
-        echo '<span class="pill" data-kind="domain">TCP :' . e($domain['data']['listen']) . '</span>';
+        echo '<span>TCP :' . e($domain['data']['listen']) . '</span>';
     } else {
         foreach ($domain['domains'] as $name) {
-            echo '<span class="pill" data-kind="domain">' . e($name) . '</span>';
+            echo '<span>' . e($name) . '</span>';
         }
     }
 
     echo '</p>';
-    echo '<footer>';
+    echo '<p class="domain-meta">';
+    echo '<span class="pill" data-kind="' . e($status) . '">' . ($status === 'on' ? 'Bật' : 'Tắt') . '</span>';
+    echo '<span class="domain-separator" aria-hidden="true">&bull;</span>';
+    echo '<span class="pill" data-kind="type">' . e($domain['type']) . '</span>';
+    echo '</p>';
+    echo '<footer class="domain-footer">';
     echo '<form method="post" action="domain-delete.php?id=' . $id . '">';
     echo '<button class="btn" data-variant="outline-danger" type="submit">Xóa</button>';
     echo '</form>';
