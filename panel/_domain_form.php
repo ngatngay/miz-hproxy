@@ -19,6 +19,7 @@ $types = [
     'stream' => '127.0.0.1:3306',
 ];
 $errors = [];
+$saved = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (array_keys($values) as $key) {
@@ -53,7 +54,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $data['to'] = $values['to'];
 
         // Giữ quyền ghi từ lúc kiểm tra trùng đến khi lưu xong.
-        $saved = false;
         db()->exec('BEGIN IMMEDIATE');
         try {
             if ($type === 'stream') {
@@ -72,11 +72,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } finally {
             db()->exec($saved ? 'COMMIT' : 'ROLLBACK');
         }
-
-        if ($saved) {
-            flash_set('success', $editing ? "Đã cập nhật cấu hình #{$id}." : 'Đã thêm cấu hình.');
-            redirect('index.php');
-        }
     }
 }
 
@@ -88,6 +83,10 @@ echo '<header>';
 echo '<h1>' . e($title) . '</h1>';
 echo '<a class="btn" data-variant="outline" href="index.php">Quay lại</a>';
 echo '</header>';
+
+if ($saved) {
+    echo '<div class="alert" data-type="success" role="alert">' . ($editing ? "Đã cập nhật cấu hình #{$id}." : 'Đã thêm cấu hình.') . '</div>';
+}
 
 if ($errors !== []) {
     echo '<div class="alert" data-type="danger" role="alert"><ul>';

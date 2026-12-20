@@ -3,6 +3,7 @@
 require __DIR__ . '/_init.php';
 
 $errors = [];
+$changed = null;
 
 $keepalive = (string) get_setting('client_keepalive_timeout', '60');
 $using_default_password = password_verify('!!!123456789!!!', (string) get_setting('password', ''));
@@ -38,12 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($changed) {
             touch_updated();
-            flash_set('success', 'Đã lưu cài đặt.');
-        } else {
-            flash_set('info', 'Không có thay đổi.');
         }
-
-        redirect('setting.php');
     }
 }
 
@@ -56,6 +52,12 @@ require __DIR__ . '/_header.php';
 echo '<header>';
 echo '<h1>Settings</h1>';
 echo '</header>';
+
+if ($changed === true) {
+    echo '<div class="alert" data-type="success" role="alert">Đã lưu cài đặt.</div>';
+} elseif ($changed === false) {
+    echo '<div class="alert" data-type="info" role="alert">Không có thay đổi.</div>';
+}
 
 if ($errors !== []) {
     echo '<div class="alert" data-type="danger" role="alert">';

@@ -127,11 +127,6 @@ function redirect(string $url): void
     exit;
 }
 
-function flash_set(string $type, string $message): void
-{
-    $_SESSION['flash'] = ['type' => $type, 'message' => $message];
-}
-
 function is_logged_in(): bool
 {
     return !empty($_SESSION['miz_authenticated']);

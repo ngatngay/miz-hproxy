@@ -17,9 +17,20 @@ if ($id > 0) {
 
 if ($deleted) {
     touch_updated();
-    flash_set('success', 'Đã xóa domain #' . $id . '.');
-} else {
-    flash_set('danger', 'Không tìm thấy domain để xóa.');
 }
 
-redirect('index.php');
+$title = 'Xóa cấu hình';
+require __DIR__ . '/_header.php';
+
+echo '<header>';
+echo '<h1>Xóa cấu hình</h1>';
+echo '<a class="btn" data-variant="outline" href="index.php">Quay lại</a>';
+echo '</header>';
+
+if ($deleted) {
+    echo '<div class="alert" data-type="success" role="alert">Đã xóa domain #' . $id . '.</div>';
+} else {
+    echo '<div class="alert" data-type="danger" role="alert">Không tìm thấy domain để xóa.</div>';
+}
+
+require __DIR__ . '/_footer.php';
