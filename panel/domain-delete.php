@@ -11,7 +11,8 @@ if ($domain !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($stmt->rowCount() > 0) {
         touch_updated();
-        redirect('index.php');
+        header('Location: index.php');
+        exit;
     }
 
     $domain = null;
