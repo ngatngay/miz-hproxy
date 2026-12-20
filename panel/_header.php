@@ -7,12 +7,7 @@ if (!defined('MIZ_BOOTSTRAPPED')) {
 $title = $title ?? 'Miz HProxy';
 $hide_nav = $hide_nav ?? false;
 $active = basename($_SERVER['SCRIPT_NAME'] ?? '');
-$flash = $_SESSION['flash'] ?? null;
 $css_version = (int) (@filemtime(__DIR__ . '/panel.css') ?: 0);
-
-if ($flash !== null) {
-    unset($_SESSION['flash']);
-}
 
 $domains_active = in_array($active, ['index.php', 'add.php', 'edit.php'], true);
 $stats_active = $active === 'stats.php';
@@ -48,10 +43,3 @@ if (!$hide_nav) {
 }
 
 echo '<main id="main">';
-
-if ($flash !== null) {
-    echo '<div class="alert" data-type="' . e($flash['type']) . '" data-dismissible role="alert">';
-    echo e($flash['message']);
-    echo '<button type="button" data-dismiss="alert" aria-label="Đóng thông báo">&times;</button>';
-    echo '</div>';
-}

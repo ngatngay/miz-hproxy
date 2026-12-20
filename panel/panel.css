@@ -403,7 +403,6 @@ article.card > footer {
   --alert-bg: #cff4fc;
   --alert-border: #b6effb;
   --alert-color: #055160;
-  position: relative;
   margin-bottom: 1rem;
   padding: .75rem 1rem;
   color: var(--alert-color);
@@ -445,33 +444,6 @@ article.card > footer {
   margin: 0;
   padding-left: 1.25rem;
   list-style: disc;
-}
-
-.alert [data-dismiss="alert"] {
-  position: absolute;
-  top: .5rem;
-  right: .5rem;
-  display: none;
-  padding: .25rem .5rem;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  font-size: 1.25rem;
-  line-height: 1;
-  opacity: .6;
-  cursor: pointer;
-}
-
-html[data-js] .alert[data-dismissible] {
-  padding-right: 3rem;
-}
-
-html[data-js] .alert [data-dismiss="alert"] {
-  display: block;
-}
-
-.alert [data-dismiss="alert"]:hover {
-  opacity: 1;
 }
 
 /* ---------- Buttons ---------- */

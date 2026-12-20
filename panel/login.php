@@ -28,7 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (verify_password($password)) {
         session_regenerate_id(true);
         $_SESSION['miz_authenticated'] = true;
-        flash_set('success', 'Đăng nhập thành công.');
         redirect('index.php');
     }
 

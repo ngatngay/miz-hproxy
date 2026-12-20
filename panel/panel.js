@@ -26,17 +26,6 @@
     });
   }
 
-  /* Dismissible flash messages */
-  document.querySelectorAll('.alert [data-dismiss="alert"]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const alert = button.closest('.alert');
-
-      if (alert) {
-        alert.remove();
-      }
-    });
-  });
-
   /* Confirmation prompt for destructive forms */
   document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (event) => {
