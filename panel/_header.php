@@ -5,7 +5,6 @@ if (!defined('MIZ_BOOTSTRAPPED')) {
 }
 
 $title = $title ?? 'Miz HProxy';
-$css_version = (int) (@filemtime(__DIR__ . '/panel.css') ?: 0);
 
 echo '<!doctype html>';
 echo '<html lang="vi">';
@@ -13,7 +12,7 @@ echo '<head>';
 echo '<meta charset="utf-8">';
 echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
 echo '<title>' . e($title) . ' - Miz HProxy</title>';
-echo '<link rel="stylesheet" href="panel.css?v=' . $css_version . '">';
+echo '<link rel="stylesheet" href="panel.css?v=' . MIZ_VERSION . '">';
 echo '</head>';
 echo '<body>';
 

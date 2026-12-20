@@ -1,5 +1,6 @@
 <?php
 
+define('MIZ_VERSION', '0.0.0');
 define('MIZ_ROOT', dirname(__DIR__));
 define('MIZ_PANEL', __DIR__);
 define('MIZ_DATA', MIZ_ROOT . '/data');
