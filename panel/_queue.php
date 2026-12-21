@@ -26,7 +26,7 @@ qlog('INIT QUEUE');
 
 while (true) {
     try {
-        $current_updated = get_setting('date_updated');
+        $current_updated = setting_get('date_updated');
 
         if ($current_updated === $last_updated) {
             continue;
@@ -41,24 +41,15 @@ while (true) {
             throw new RuntimeException('Không đọc được template haproxy.cfg hoặc apache-vhost.conf.');
         }
 
-        $keepalive = trim((string) get_setting('client_keepalive_timeout', '60'));
-
-        if (preg_match('/^\d+(ms|s|m|h|d)?$/', $keepalive) !== 1) {
-            $keepalive = '60';
-        }
-
-        if (preg_match('/^\d+$/', $keepalive)) {
-            $keepalive .= 's';
-        }
+        $keepalive = setting_get_client_keepalive();
 
         $cpu_number = (int) trim((string) shell_exec('nproc'));
         $cpu_number = $cpu_number < 1 ? 1 : $cpu_number;
 
-        $domains = [];
         $wanted_apache = [];
         $frontend = "\n\n"
             . "    option http-keep-alive\n"
-            . "    timeout http-keep-alive {$keepalive}\n\n";
+            . "    timeout http-keep-alive {$keepalive}s\n\n";
         $backend = '';
 
         foreach (get_domains() as $row) {
@@ -84,14 +75,8 @@ while (true) {
                 'static' => ['scheme' => 'http', 'host' => '127.0.0.1', 'port' => 18080],
             };
 
-            // SSL: mỗi domain unique chỉ xử lý một lần.
+            // SSL.
             foreach ($domain_names as $domain) {
-                if (isset($domains[$domain])) {
-                    continue;
-                }
-
-                $domains[$domain] = true;
-
                 if (str_starts_with($domain, '*.')) {
                     qlog("Bỏ qua SSL wildcard {$domain}, cần cấp thủ công.");
                     continue;
@@ -204,7 +189,7 @@ while (true) {
             $domain = substr(basename($dir), 0, -4); // bỏ hậu tố _ecc
             $key_path = $dir . '/' . $domain . '.key';
 
-            if (!is_valid_domain($domain) || str_starts_with($domain, '*.')) {
+            if (str_starts_with($domain, '*.')) {
                 continue;
             }
 

@@ -35,7 +35,9 @@ function db(): PDO
 
 function decode_domain(array $row): array
 {
-    $row['domains'] = normalize_domains($row['domains']);
+    $row['domains'] = $row['domains'] === ''
+        ? []
+        : explode("\n", trim($row['domains'], "\n"));
     $row['data'] = json_decode($row['data'], true);
 
     return $row;
@@ -55,28 +57,16 @@ function get_domains(): array
     return array_map('decode_domain', db()->query('SELECT * FROM domains ORDER BY id')->fetchAll());
 }
 
-function has_setting(string $key): bool
-{
-    $stmt = db()->prepare('SELECT 1 FROM settings WHERE "key" = :key LIMIT 1');
-    $stmt->execute([':key' => $key]);
-
-    return $stmt->fetchColumn() !== false;
-}
-
-function get_setting(string $key, $default = null)
+function setting_get(string $key, mixed $default = null): mixed
 {
     $stmt = db()->prepare('SELECT "value" FROM settings WHERE "key" = :key LIMIT 1');
     $stmt->execute([':key' => $key]);
-    $row = $stmt->fetch();
+    $value = $stmt->fetchColumn();
 
-    if ($row === false) {
-        return $default;
-    }
-
-    return $row['value'];
+    return $value === false ? $default : $value;
 }
 
-function set_setting(string $key, $value): void
+function setting_set(string $key, mixed $value): void
 {
     $stmt = db()->prepare(
         'INSERT INTO settings ("key", "value") VALUES (:key, :value)
@@ -88,51 +78,24 @@ function set_setting(string $key, $value): void
     ]);
 }
 
+function setting_get_client_keepalive(): int
+{
+    return (int) setting_get('client_keepalive_timeout');
+}
+
+function setting_set_client_keepalive(int $time): void
+{
+    setting_set('client_keepalive_timeout', $time);
+}
+
 function setting_updated(): void
 {
-    set_setting('date_updated', time());
+    setting_set('date_updated', time());
 }
 
 function e($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
-
-function normalize_domains(string $input): array
-{
-    $lines = preg_split('/\r\n|\r|\n/', $input) ?: [];
-    $domains = [];
-
-    foreach ($lines as $line) {
-        $line = trim($line);
-
-        if ($line === '') {
-            continue;
-        }
-
-        $line = strtolower($line);
-        $domains[$line] = $line;
-    }
-
-    return array_values($domains);
-}
-
-function is_valid_domain(string $domain): bool
-{
-    $host = $domain;
-
-    if (str_starts_with($host, '*.')) {
-        $host = substr($host, 2);
-    }
-
-    if ($host === '' || strlen($host) > 253) {
-        return false;
-    }
-
-    return preg_match(
-        '/^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))*$/',
-        $host
-    ) === 1;
 }
 
 // Bootstrap database schema and defaults.
@@ -155,15 +118,15 @@ db()->exec(
     )'
 );
 
-if (!has_setting('client_keepalive_timeout')) {
-    set_setting('client_keepalive_timeout', '60');
+if (setting_get('client_keepalive_timeout') === null) {
+    setting_set_client_keepalive(60);
 }
 
-if (!has_setting('password')) {
-    set_setting('password', password_hash(MIZ_ADMIN_PASSWORD, PASSWORD_DEFAULT));
+if (setting_get('password') === null) {
+    setting_set('password', password_hash(MIZ_ADMIN_PASSWORD, PASSWORD_DEFAULT));
 }
 
-if (!has_setting('date_updated')) {
+if (setting_get('date_updated') === null) {
     setting_updated();
 }
 
@@ -172,7 +135,7 @@ if (PHP_SAPI !== 'cli') {
 
     $username = $_SERVER['PHP_AUTH_USER'] ?? '';
     $password = $_SERVER['PHP_AUTH_PW'] ?? '';
-    $stored = $username === 'admin' ? (string) get_setting('password', '') : '';
+    $stored = $username === 'admin' ? (string) setting_get('password', '') : '';
 
     if ($stored === '' || !password_verify($password, $stored)) {
         header('WWW-Authenticate: Basic realm="Miz HProxy"', true, 401);

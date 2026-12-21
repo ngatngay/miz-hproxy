@@ -5,17 +5,16 @@ require __DIR__ . '/_init.php';
 $errors = [];
 $changed = null;
 
-$keepalive = (string) get_setting('client_keepalive_timeout', '60');
-$using_default_password = password_verify(MIZ_ADMIN_PASSWORD, (string) get_setting('password', ''));
+$max_keepalive = 2147483; // HAProxy giới hạn timeout ở 2147483647 ms.
+$using_default_password = password_verify(MIZ_ADMIN_PASSWORD, (string) setting_get('password', ''));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $old_keepalive = $keepalive;
-    $new_keepalive = trim((string) ($_POST['client_keepalive_timeout'] ?? ''));
+    $keepalive = $_POST['client_keepalive_timeout'] ?? '';
+    $keepalive = is_string($keepalive) ? trim($keepalive) : '';
     $new_password = (string) ($_POST['password'] ?? '');
-    $keepalive = $new_keepalive;
 
-    if (preg_match('/^\d+(ms|s|m|h|d)?$/', $new_keepalive) !== 1) {
-        $errors[] = 'client_keepalive_timeout phải là số, có thể kèm đơn vị ms/s/m/h/d.';
+    if (!ctype_digit($keepalive) || (int) $keepalive > $max_keepalive) {
+        $errors[] = "Keepalive phải là số nguyên từ 0 đến {$max_keepalive} giây.";
     }
 
     if ($new_password !== '' && strlen($new_password) < 6) {
@@ -25,14 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($errors === []) {
         $changed = false;
 
-        if ($new_keepalive !== $old_keepalive) {
-            set_setting('client_keepalive_timeout', $new_keepalive);
-            $keepalive = $new_keepalive;
+        $keepalive = (int) $keepalive;
+        if ($keepalive !== setting_get_client_keepalive()) {
+            setting_set_client_keepalive($keepalive);
             $changed = true;
         }
 
         if ($new_password !== '') {
-            set_setting('password', password_hash($new_password, PASSWORD_DEFAULT));
+            setting_set('password', password_hash($new_password, PASSWORD_DEFAULT));
             $using_default_password = false;
             $changed = true;
         }
@@ -41,9 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             setting_updated();
         }
     }
+} else {
+    $keepalive = setting_get_client_keepalive();
 }
 
-$updated = (string) get_setting('date_updated', '');
+$updated = (string) setting_get('date_updated', '');
 $updated_at = is_numeric($updated) ? date('Y-m-d H:i:s', (int) $updated) : '-';
 
 $title = 'Settings';
@@ -72,9 +73,9 @@ if ($using_default_password) {
 }
 
 echo '<form method="post" action="setting.php" autocomplete="off">';
-echo '<label>client_keepalive_timeout';
-echo '<input name="client_keepalive_timeout" value="' . e($keepalive) . '" required></label>';
-echo '<small>Giá trị số thuần sẽ được hiểu là giây, ví dụ <code>60</code> → <code>60s</code>.</small>';
+echo '<label>Client keepalive timeout (giây)';
+echo '<input type="number" name="client_keepalive_timeout" min="0" max="' . $max_keepalive . '" step="1"'
+    . ' value="' . e($keepalive) . '" required></label>';
 echo '<label>Mật khẩu mới';
 echo '<input type="password" name="password" autocomplete="new-password" placeholder="Để trống nếu không đổi"></label>';
 echo '<button>Lưu</button>';
