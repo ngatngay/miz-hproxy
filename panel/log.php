@@ -22,22 +22,4 @@ echo '<h1>Log</h1>';
 echo '<input type="checkbox" id="queue-wrap"> <label for="queue-wrap">Wrap</label>';
 echo '<pre id="queue-log" tabindex="0" aria-label="Nhật ký queue">Chưa có log.</pre>';
 
-echo <<<'HTML'
-<script type="module">
-const log = document.getElementById('queue-log');
-
-const load = async () => {
-  const response = await fetch('log.php', { method: 'POST' });
-  const content = await response.text();
-
-  if (log.textContent !== content) {
-    log.textContent = content;
-  }
-};
-
-load();
-window.setInterval(load, 5000);
-</script>
-HTML;
-
 require __DIR__ . '/_footer.php';

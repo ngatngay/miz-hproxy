@@ -23,4 +23,20 @@
     type.addEventListener('change', updateFields);
     updateFields();
   }
+
+  const log = document.getElementById('queue-log');
+
+  if (log) {
+    const load = async () => {
+      const response = await fetch('log.php', { method: 'POST' });
+      const content = await response.text();
+
+      if (log.textContent !== content) {
+        log.textContent = content;
+      }
+    };
+
+    load();
+    window.setInterval(load, 5000);
+  }
 })();
