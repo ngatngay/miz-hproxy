@@ -20,7 +20,7 @@ echo '<nav class="topbar" aria-label="Chính">';
 echo '<a class="brand" href="index.php">Miz HProxy</a>';
 echo '<a href="index.php">Domains</a>';
 echo '<a href="stats.php">Stats</a>';
-echo '<a href="task.php">Tasks</a>';
+echo '<a href="log.php">Log</a>';
 echo '<a href="setting.php">Settings</a>';
 echo '</nav>';
 echo '<main>';
