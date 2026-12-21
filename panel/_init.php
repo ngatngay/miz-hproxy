@@ -35,7 +35,9 @@ function db(): PDO
 
 function decode_domain(array $row): array
 {
-    $row['domains'] = normalize_domains($row['domains']);
+    $row['domains'] = $row['domains'] === ''
+        ? []
+        : explode("\n", trim($row['domains'], "\n"));
     $row['data'] = json_decode($row['data'], true);
 
     return $row;
@@ -96,43 +98,6 @@ function setting_updated(): void
 function e($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
-
-function normalize_domains(string $input): array
-{
-    $lines = preg_split('/\r\n|\r|\n/', $input) ?: [];
-    $domains = [];
-
-    foreach ($lines as $line) {
-        $line = trim($line);
-
-        if ($line === '') {
-            continue;
-        }
-
-        $line = strtolower($line);
-        $domains[$line] = $line;
-    }
-
-    return array_values($domains);
-}
-
-function is_valid_domain(string $domain): bool
-{
-    $host = $domain;
-
-    if (str_starts_with($host, '*.')) {
-        $host = substr($host, 2);
-    }
-
-    if ($host === '' || strlen($host) > 253) {
-        return false;
-    }
-
-    return preg_match(
-        '/^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))*$/',
-        $host
-    ) === 1;
 }
 
 // Bootstrap database schema and defaults.
