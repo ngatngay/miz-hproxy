@@ -25,23 +25,14 @@
   }
 
   const log = document.getElementById('queue-log');
-  const status = document.getElementById('queue-status');
 
-  if (log && status) {
-    status.hidden = false;
-
+  if (log) {
     const load = async () => {
-      try {
-        const response = await fetch('task.php', { method: 'POST' });
-        if (!response.ok) {
-          throw new Error('HTTP ' + response.status);
-        }
+      const response = await fetch('log.php', { method: 'POST' });
+      const content = await response.text();
 
-        log.textContent = (await response.text()) || 'Chưa có log.';
-        log.scrollTop = log.scrollHeight;
-        status.textContent = 'Cập nhật: ' + new Date().toLocaleTimeString('vi-VN');
-      } catch (error) {
-        status.textContent = 'Lỗi: ' + error.message;
+      if (log.textContent !== content) {
+        log.textContent = content;
       }
     };
 

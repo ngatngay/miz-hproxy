@@ -15,13 +15,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-$title = 'Tasks';
+$title = 'Log';
 require __DIR__ . '/_header.php';
 
-echo '<header>';
-echo '<h1>Queue log</h1>';
-echo '<small id="queue-status" hidden>Đang tải...</small>';
-echo '</header>';
+echo '<h1>Log</h1>';
+echo '<input type="checkbox" id="queue-wrap"> <label for="queue-wrap">Wrap</label>';
 echo '<pre id="queue-log" tabindex="0" aria-label="Nhật ký queue">Chưa có log.</pre>';
 
 require __DIR__ . '/_footer.php';
