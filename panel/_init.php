@@ -57,28 +57,16 @@ function get_domains(): array
     return array_map('decode_domain', db()->query('SELECT * FROM domains ORDER BY id')->fetchAll());
 }
 
-function has_setting(string $key): bool
-{
-    $stmt = db()->prepare('SELECT 1 FROM settings WHERE "key" = :key LIMIT 1');
-    $stmt->execute([':key' => $key]);
-
-    return $stmt->fetchColumn() !== false;
-}
-
-function get_setting(string $key, $default = null)
+function setting_get(string $key, mixed $default = null): mixed
 {
     $stmt = db()->prepare('SELECT "value" FROM settings WHERE "key" = :key LIMIT 1');
     $stmt->execute([':key' => $key]);
-    $row = $stmt->fetch();
+    $value = $stmt->fetchColumn();
 
-    if ($row === false) {
-        return $default;
-    }
-
-    return $row['value'];
+    return $value === false ? $default : $value;
 }
 
-function set_setting(string $key, $value): void
+function setting_set(string $key, mixed $value): void
 {
     $stmt = db()->prepare(
         'INSERT INTO settings ("key", "value") VALUES (:key, :value)
@@ -90,9 +78,19 @@ function set_setting(string $key, $value): void
     ]);
 }
 
+function setting_get_client_keepalive(): int
+{
+    return (int) setting_get('client_keepalive_timeout');
+}
+
+function setting_set_client_keepalive(int $time): void
+{
+    setting_set('client_keepalive_timeout', $time);
+}
+
 function setting_updated(): void
 {
-    set_setting('date_updated', time());
+    setting_set('date_updated', time());
 }
 
 function e($value): string
@@ -120,15 +118,15 @@ db()->exec(
     )'
 );
 
-if (!has_setting('client_keepalive_timeout')) {
-    set_setting('client_keepalive_timeout', '60');
+if (setting_get('client_keepalive_timeout') === null) {
+    setting_set_client_keepalive(60);
 }
 
-if (!has_setting('password')) {
-    set_setting('password', password_hash(MIZ_ADMIN_PASSWORD, PASSWORD_DEFAULT));
+if (setting_get('password') === null) {
+    setting_set('password', password_hash(MIZ_ADMIN_PASSWORD, PASSWORD_DEFAULT));
 }
 
-if (!has_setting('date_updated')) {
+if (setting_get('date_updated') === null) {
     setting_updated();
 }
 
@@ -137,7 +135,7 @@ if (PHP_SAPI !== 'cli') {
 
     $username = $_SERVER['PHP_AUTH_USER'] ?? '';
     $password = $_SERVER['PHP_AUTH_PW'] ?? '';
-    $stored = $username === 'admin' ? (string) get_setting('password', '') : '';
+    $stored = $username === 'admin' ? (string) setting_get('password', '') : '';
 
     if ($stored === '' || !password_verify($password, $stored)) {
         header('WWW-Authenticate: Basic realm="Miz HProxy"', true, 401);

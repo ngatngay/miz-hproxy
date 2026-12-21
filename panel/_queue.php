@@ -26,7 +26,7 @@ qlog('INIT QUEUE');
 
 while (true) {
     try {
-        $current_updated = get_setting('date_updated');
+        $current_updated = setting_get('date_updated');
 
         if ($current_updated === $last_updated) {
             continue;
@@ -41,7 +41,7 @@ while (true) {
             throw new RuntimeException('Không đọc được template haproxy.cfg hoặc apache-vhost.conf.');
         }
 
-        $keepalive = get_setting('client_keepalive_timeout');
+        $keepalive = setting_get_client_keepalive();
 
         $cpu_number = (int) trim((string) shell_exec('nproc'));
         $cpu_number = $cpu_number < 1 ? 1 : $cpu_number;

@@ -6,11 +6,9 @@ $errors = [];
 $changed = null;
 
 $max_keepalive = 2147483; // HAProxy giới hạn timeout ở 2147483647 ms.
-$keepalive = get_setting('client_keepalive_timeout');
-$using_default_password = password_verify(MIZ_ADMIN_PASSWORD, (string) get_setting('password', ''));
+$using_default_password = password_verify(MIZ_ADMIN_PASSWORD, (string) setting_get('password', ''));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $old_keepalive = $keepalive;
     $keepalive = $_POST['client_keepalive_timeout'] ?? '';
     $keepalive = is_string($keepalive) ? trim($keepalive) : '';
     $new_password = (string) ($_POST['password'] ?? '');
@@ -26,14 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($errors === []) {
         $changed = false;
 
-        $keepalive = (string) (int) $keepalive;
-        if ($keepalive !== $old_keepalive) {
-            set_setting('client_keepalive_timeout', $keepalive);
+        $keepalive = (int) $keepalive;
+        if ($keepalive !== setting_get_client_keepalive()) {
+            setting_set_client_keepalive($keepalive);
             $changed = true;
         }
 
         if ($new_password !== '') {
-            set_setting('password', password_hash($new_password, PASSWORD_DEFAULT));
+            setting_set('password', password_hash($new_password, PASSWORD_DEFAULT));
             $using_default_password = false;
             $changed = true;
         }
@@ -42,9 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             setting_updated();
         }
     }
+} else {
+    $keepalive = setting_get_client_keepalive();
 }
 
-$updated = (string) get_setting('date_updated', '');
+$updated = (string) setting_get('date_updated', '');
 $updated_at = is_numeric($updated) ? date('Y-m-d H:i:s', (int) $updated) : '-';
 
 $title = 'Settings';
