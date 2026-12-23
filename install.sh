@@ -188,10 +188,8 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable miz-hproxy-config.service
-systemctl restart miz-hproxy-config.service
-
-# Enable the certificate services after their PHP files are implemented.
+systemctl enable miz-hproxy-config.service miz-hproxy-cert-issue.service miz-hproxy-cert-renew.service
+systemctl restart miz-hproxy-config.service miz-hproxy-cert-issue.service miz-hproxy-cert-renew.service
 
 echo
 echo DONE.
