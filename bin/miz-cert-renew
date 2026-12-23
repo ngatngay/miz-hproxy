@@ -9,5 +9,5 @@ exec /miz-hproxy/bin/acme.sh \
     --home /miz-hproxy/data/acme \
     --server letsencrypt \
     --renew \
-    --ecc \
+    --keylength 2048 \
     -d "$1"
