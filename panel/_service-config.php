@@ -82,32 +82,15 @@ while (true) {
                     continue;
                 }
 
-                $arg = escapeshellarg($domain);
-                $check = '/miz-hproxy/bin/miz-cert-exists ' . $arg;
-                exec($check, result_code: $exit_code);
-
-                if ($exit_code === 0) {
-                    continue;
-                }
-
-                if ($exit_code !== 1) {
-                    qlog("Không kiểm tra được SSL cho {$domain} (exit {$exit_code}).");
+                if (cert_exists($domain)) {
                     continue;
                 }
 
                 qlog("Yêu cầu SSL cho {$domain}.");
 
-                $output = [];
-                exec('/miz-hproxy/bin/miz-cert-get ' . $arg . ' 2>&1', $output, $exit_code);
+                [$exit_code, $output] = cert_get($domain);
 
-                if ($exit_code === 0) {
-                    exec($check, result_code: $exit_code);
-                }
-
-                if (
-                    $exit_code !== 0
-                    || !is_file(MIZ_ACME_HOME . '/' . $domain . '/' . $domain . '.key')
-                ) {
+                if ($exit_code !== 0 || !cert_exists($domain)) {
                     qlog("Không lấy được SSL cho {$domain}: " . implode(' ', array_slice($output, -10)));
                 } else {
                     qlog("Đã lấy SSL cho {$domain}.");
