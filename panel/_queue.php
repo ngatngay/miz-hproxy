@@ -82,28 +82,35 @@ while (true) {
                     continue;
                 }
 
-                $cert = MIZ_ACME_HOME . '/' . $domain . '_ecc/fullchain.cer';
+                $arg = escapeshellarg($domain);
+                $check = '/miz-hproxy/bin/miz-cert-exists ' . $arg;
+                exec($check, result_code: $exit_code);
 
-                if (!is_file($cert)) {
-                    qlog("Yêu cầu SSL cho {$domain}.");
+                if ($exit_code === 0) {
+                    continue;
+                }
 
-                    $cmd = MIZ_ACME_CMD
-                        . ' --issue'
-                        . ' -d ' . escapeshellarg($domain);
+                if ($exit_code !== 1) {
+                    qlog("Không kiểm tra được SSL cho {$domain} (exit {$exit_code}).");
+                    continue;
+                }
 
-                    $output = [];
-                    $exit_code = 0;
-                    exec($cmd . ' 2>&1', $output, $exit_code);
+                qlog("Yêu cầu SSL cho {$domain}.");
 
-                    if (
-                        $exit_code !== 0
-                        || !is_file(MIZ_ACME_HOME . '/' . $domain . '_ecc/' . $domain . '.key')
-                        || !is_file($cert)
-                    ) {
-                        qlog("Không lấy được SSL cho {$domain}: " . implode(' ', array_slice($output, -10)));
-                    } else {
-                        qlog("Đã lấy SSL cho {$domain}.");
-                    }
+                $output = [];
+                exec('/miz-hproxy/bin/miz-cert-get ' . $arg . ' 2>&1', $output, $exit_code);
+
+                if ($exit_code === 0) {
+                    exec($check, result_code: $exit_code);
+                }
+
+                if (
+                    $exit_code !== 0
+                    || !is_file(MIZ_ACME_HOME . '/' . $domain . '_ecc/' . $domain . '.key')
+                ) {
+                    qlog("Không lấy được SSL cho {$domain}: " . implode(' ', array_slice($output, -10)));
+                } else {
+                    qlog("Đã lấy SSL cho {$domain}.");
                 }
             }
 

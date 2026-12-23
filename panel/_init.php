@@ -9,15 +9,6 @@ define('MIZ_DB', MIZ_DATA . '/data.db');
 define('MIZ_QUEUE_LOG', MIZ_DATA . '/queue.log');
 define('MIZ_TPL', MIZ_ROOT . '/template');
 define('MIZ_ACME_HOME', MIZ_DATA . '/acme');
-define(
-    'MIZ_ACME_CMD',
-    MIZ_ROOT . '/bin/acme.sh'
-    . ' --home ' . MIZ_ACME_HOME
-    . ' --server letsencrypt'
-    . ' --standalone'
-    . ' --httpport 18082'
-    . ' --keylength ec-384'
-);
 define('MIZ_BOOTSTRAPPED', true);
 
 function db(): PDO

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: ${0##*/} domain.com" >&2
+    exit 1
+fi
+
+exec /miz-hproxy/bin/acme.sh \
+    --home /miz-hproxy/data/acme \
+    --server letsencrypt \
+    --renew \
+    --ecc \
+    -d "$1"
