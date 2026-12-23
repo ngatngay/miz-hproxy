@@ -5,4 +5,4 @@ if [[ $# -ne 1 ]]; then
     exit 2
 fi
 
-[[ -f "/miz-hproxy/data/acme/${1}_ecc/fullchain.cer" ]]
+[[ -f "/miz-hproxy/data/acme/$1/fullchain.cer" ]]

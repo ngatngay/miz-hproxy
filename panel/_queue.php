@@ -106,7 +106,7 @@ while (true) {
 
                 if (
                     $exit_code !== 0
-                    || !is_file(MIZ_ACME_HOME . '/' . $domain . '_ecc/' . $domain . '.key')
+                    || !is_file(MIZ_ACME_HOME . '/' . $domain . '/' . $domain . '.key')
                 ) {
                     qlog("Không lấy được SSL cho {$domain}: " . implode(' ', array_slice($output, -10)));
                 } else {
@@ -187,16 +187,16 @@ while (true) {
             }
         }
 
-        // Copy toàn bộ certificate hiện hữu cho HAProxy.
+        // Copy certificate RSA cho HAProxy.
         $wanted_pem = [];
         $copied = 0;
 
-        foreach (glob(MIZ_ACME_HOME . '/*_ecc/fullchain.cer') ?: [] as $fullchain) {
+        foreach (glob(MIZ_ACME_HOME . '/*/fullchain.cer') ?: [] as $fullchain) {
             $dir = dirname($fullchain);
-            $domain = substr(basename($dir), 0, -4); // bỏ hậu tố _ecc
+            $domain = basename($dir);
             $key_path = $dir . '/' . $domain . '.key';
 
-            if (str_starts_with($domain, '*.')) {
+            if (str_starts_with($domain, '*.') || str_ends_with($domain, '_ecc')) {
                 continue;
             }
 

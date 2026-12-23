@@ -11,5 +11,5 @@ exec /miz-hproxy/bin/acme.sh \
     --issue \
     --standalone \
     --httpport 18082 \
-    --keylength ec-384 \
+    --keylength 2048 \
     -d "$1"
