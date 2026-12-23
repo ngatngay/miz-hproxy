@@ -84,6 +84,44 @@ function setting_updated(): void
     setting_set('date_updated', time());
 }
 
+function cert_exists(string $domain): bool
+{
+    return is_file("/miz-hproxy/data/acme/{$domain}/fullchain.cer")
+        && is_file("/miz-hproxy/data/acme/{$domain}/{$domain}.key");
+}
+
+function cert_get(string $domain): array
+{
+    $command = '/miz-hproxy/bin/acme.sh'
+        . ' --home /miz-hproxy/data/acme'
+        . ' --server letsencrypt'
+        . ' --issue'
+        . ' --standalone'
+        . ' --httpport 18082'
+        . ' --keylength 2048'
+        . ' -d ' . escapeshellarg($domain)
+        . ' 2>&1';
+
+    exec($command, $output, $exit_code);
+
+    return [$exit_code, $output];
+}
+
+function cert_renew(string $domain): array
+{
+    $command = '/miz-hproxy/bin/acme.sh'
+        . ' --home /miz-hproxy/data/acme'
+        . ' --server letsencrypt'
+        . ' --renew'
+        . ' --keylength 2048'
+        . ' -d ' . escapeshellarg($domain)
+        . ' 2>&1';
+
+    exec($command, $output, $exit_code);
+
+    return [$exit_code, $output];
+}
+
 function e($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
