@@ -1,7 +1,7 @@
 <?php
 
-if (PHP_SAPI !== 'cli' || getenv('MIZ_HPROXY_QUEUE') !== '1') {
-    fwrite(STDERR, "This is a queue service. Run it from CLI with MIZ_HPROXY_QUEUE=1.\n");
+if (PHP_SAPI !== 'cli' || getenv('MIZ_HPROXY_SERVICE') !== 'true') {
+    fwrite(STDERR, "This is a config service. Run it from CLI with MIZ_HPROXY_SERVICE=true.\n");
     exit(1);
 }
 
