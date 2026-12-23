@@ -11,7 +11,7 @@ define('MIZ_TPL', MIZ_ROOT . '/template');
 define('MIZ_ACME_HOME', MIZ_DATA . '/acme');
 define(
     'MIZ_ACME_CMD',
-    MIZ_ROOT . '/acme.sh'
+    MIZ_ROOT . '/bin/acme.sh'
     . ' --home ' . MIZ_ACME_HOME
     . ' --server letsencrypt'
     . ' --standalone'
