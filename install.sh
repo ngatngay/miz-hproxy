@@ -60,36 +60,6 @@ chmod 600 /miz-hproxy/data/default-cert.key
 cat /miz-hproxy/data/default-cert.crt /miz-hproxy/data/default-cert.key > /var/lib/haproxy/certs/0.pem
 
 
-# >> setup admin queue service
-
-cat > /etc/systemd/system/miz-hproxy-queue.service <<'EOF'
-[Unit]
-Description=Miz HProxy Config Queue
-After=network.target haproxy.service apache2.service
-Wants=haproxy.service apache2.service
-
-[Service]
-Type=simple
-Environment=MIZ_HPROXY_QUEUE=1
-ExecStart=/usr/bin/php /miz-hproxy/panel/_queue.php
-Restart=always
-RestartSec=2
-
-User=root
-Group=root
-
-StandardOutput=journal
-StandardError=journal
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-systemctl daemon-reload
-systemctl enable miz-hproxy-queue
-systemctl restart miz-hproxy-queue
-
-
 # >> setup admin panel service
 
 cat > /etc/systemd/system/miz-hproxy-admin.service <<EOF
@@ -162,6 +132,66 @@ chmod +x /miz-hproxy/bin/*
 ln -sfn /miz-hproxy/bin/* /usr/local/sbin/
 
 chown -R miz-hproxy:miz-hproxy /miz-hproxy
+
+
+# >> setup config and certificate services
+
+cat > /etc/systemd/system/miz-hproxy-config.service <<'EOF'
+[Unit]
+Description=Miz HProxy Config
+Requires=haproxy.service apache2.service miz-hproxy-admin.service
+After=haproxy.service apache2.service miz-hproxy-admin.service
+
+[Service]
+Type=exec
+Environment=MIZ_HPROXY_SERVICE=true
+ExecStart=/usr/bin/php /miz-hproxy/panel/_service-config.php
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /etc/systemd/system/miz-hproxy-cert-issue.service <<'EOF'
+[Unit]
+Description=Miz HProxy Certificate Issue
+Requires=miz-hproxy-config.service
+After=miz-hproxy-config.service
+
+[Service]
+Type=exec
+Environment=MIZ_HPROXY_SERVICE=true
+ExecStart=/usr/bin/php /miz-hproxy/panel/_service-cert-issue.php
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /etc/systemd/system/miz-hproxy-cert-renew.service <<'EOF'
+[Unit]
+Description=Miz HProxy Certificate Renew
+Requires=miz-hproxy-cert-issue.service
+After=miz-hproxy-cert-issue.service
+
+[Service]
+Type=exec
+Environment=MIZ_HPROXY_SERVICE=true
+ExecStart=/usr/bin/php /miz-hproxy/panel/_service-cert-renew.php
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable miz-hproxy-config.service
+systemctl restart miz-hproxy-config.service
+
+# Enable the certificate services after their PHP files are implemented.
 
 echo
 echo DONE.
