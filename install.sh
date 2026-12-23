@@ -157,9 +157,11 @@ systemctl restart haproxy
 
 chmod 750 /miz-hproxy
 chmod 700 /miz-hproxy/data/acme
-chown -R miz-hproxy:miz-hproxy /miz-hproxy
+
 chmod +x /miz-hproxy/bin/*
 ln -sfn /miz-hproxy/bin/* /usr/local/sbin/
+
+chown -R miz-hproxy:miz-hproxy /miz-hproxy
 
 echo
 echo DONE.
