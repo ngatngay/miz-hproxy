@@ -153,33 +153,16 @@ RestartSec=3
 WantedBy=multi-user.target
 EOF
 
-cat > /etc/systemd/system/miz-hproxy-cert-issue.service <<'EOF'
+cat > /etc/systemd/system/miz-hproxy-certs.service <<'EOF'
 [Unit]
-Description=Miz HProxy Certificate Issue
+Description=Miz HProxy Certificates
 Requires=miz-hproxy-config.service
 After=miz-hproxy-config.service
 
 [Service]
 Type=exec
 Environment=MIZ_HPROXY_SERVICE=true
-ExecStart=/usr/bin/php /miz-hproxy/panel/_service-cert-issue.php
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-cat > /etc/systemd/system/miz-hproxy-cert-renew.service <<'EOF'
-[Unit]
-Description=Miz HProxy Certificate Renew
-Requires=miz-hproxy-cert-issue.service
-After=miz-hproxy-cert-issue.service
-
-[Service]
-Type=exec
-Environment=MIZ_HPROXY_SERVICE=true
-ExecStart=/usr/bin/php /miz-hproxy/panel/_service-cert-renew.php
+ExecStart=/usr/bin/php /miz-hproxy/panel/_service-certs.php
 Restart=always
 RestartSec=3
 
@@ -188,8 +171,8 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable miz-hproxy-config.service miz-hproxy-cert-issue.service miz-hproxy-cert-renew.service
-systemctl restart miz-hproxy-config.service miz-hproxy-cert-issue.service miz-hproxy-cert-renew.service
+systemctl enable miz-hproxy-config.service miz-hproxy-certs.service
+systemctl restart miz-hproxy-config.service miz-hproxy-certs.service
 
 echo
 echo DONE.
