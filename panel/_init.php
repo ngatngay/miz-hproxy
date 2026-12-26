@@ -79,9 +79,14 @@ function setting_set_client_keepalive(int $time): void
     setting_set('client_keepalive_timeout', $time);
 }
 
-function setting_updated(): void
+function setting_has_update(): bool
 {
-    setting_set('date_updated', time());
+    return (bool) setting_get('update', 0);
+}
+
+function setting_set_update(int $update): void
+{
+    setting_set('update', (int) ($update === 1));
 }
 
 function cert_exists(string $domain): bool
@@ -153,10 +158,6 @@ if (setting_get('client_keepalive_timeout') === null) {
 
 if (setting_get('password') === null) {
     setting_set('password', password_hash(MIZ_ADMIN_PASSWORD, PASSWORD_DEFAULT));
-}
-
-if (setting_get('date_updated') === null) {
-    setting_updated();
 }
 
 if (PHP_SAPI !== 'cli') {

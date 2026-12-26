@@ -10,7 +10,7 @@ if ($domain !== null && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([':id' => $id]);
 
     if ($stmt->rowCount() > 0) {
-        setting_updated();
+        setting_set_update(1);
         header('Location: index.php');
         exit;
     }

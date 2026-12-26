@@ -37,15 +37,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($changed) {
-            setting_updated();
+            setting_set_update(1);
         }
     }
 } else {
     $keepalive = setting_get_client_keepalive();
 }
-
-$updated = (string) setting_get('date_updated', '');
-$updated_at = is_numeric($updated) ? date('Y-m-d H:i:s', (int) $updated) : '-';
 
 $title = 'Settings';
 require __DIR__ . '/_header.php';
@@ -83,8 +80,8 @@ echo '</form>';
 echo '<section class="setting-info">';
 echo '<h2>Thông tin</h2>';
 echo '<dl>';
-echo '<dt>Cập nhật gần nhất</dt>';
-echo '<dd>' . e($updated_at) . '</dd>';
+echo '<dt>Chờ cập nhật cấu hình</dt>';
+echo '<dd>' . (setting_has_update() ? 'Có' : 'Không') . '</dd>';
 echo '<dt>Queue</dt>';
 echo '<dd>Tự động generate config mỗi 5 giây khi có thay đổi.</dd>';
 echo '</dl>';

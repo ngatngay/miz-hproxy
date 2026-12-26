@@ -181,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
 
                 db()->prepare($sql)->execute($params);
-                setting_updated();
+                setting_set_update(1);
                 $saved = true;
             } else {
                 $errors[] = $error;

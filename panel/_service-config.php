@@ -19,19 +19,18 @@ function qlog(string $message): void
     @file_put_contents(MIZ_QUEUE_LOG, $line, FILE_APPEND | LOCK_EX);
 }
 
-$last_updated = 0;
+setting_set_update(1);
 
 @file_put_contents(MIZ_QUEUE_LOG, '', LOCK_EX);
 qlog('INIT QUEUE');
 
 while (true) {
     try {
-        $current_updated = setting_get('date_updated');
-
-        if ($current_updated === $last_updated) {
+        if (!setting_has_update()) {
             continue;
         }
 
+        setting_set_update(0);
         qlog('Phát hiện thay đổi cấu hình.');
 
         $haproxy_tpl = file_get_contents(MIZ_TPL . '/haproxy.cfg');
@@ -257,10 +256,9 @@ while (true) {
             }
         }
 
-        $last_updated = $current_updated;
-
         qlog('Đã cập nhật config HAProxy/Apache.');
     } catch (Throwable $e) {
+        setting_set_update(1);
         qlog('ERROR: ' . $e->getMessage());
     } finally {
         if (time() - START_TIME >= 86400) {
