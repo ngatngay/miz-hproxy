@@ -33,7 +33,7 @@ if [[ ! "$password" =~ ^[a-zA-Z0-9]+$ ]]; then
 fi
 
 umask 077
-passwd_file=/etc/apache2/miz-hproxy.htpasswd
+passwd_file=/etc/apache2/miz.htpasswd
 tmp_file="$(mktemp "$passwd_file.XXXXXX")"
 trap 'rm -f "$tmp_file"' EXIT
 
