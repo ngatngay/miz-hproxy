@@ -54,7 +54,7 @@ echo '<dd>' . (setting_has_update() ? 'Có' : 'Không') . '</dd>';
 echo '<dt>Queue</dt>';
 echo '<dd>Tự động generate config mỗi 5 giây khi có thay đổi.</dd>';
 echo '<dt>Đổi mật khẩu admin</dt>';
-echo '<dd>Chạy <code>miz-hproxy-passwd</code> với quyền root.</dd>';
+echo '<dd>Chạy <code>miz-passwd</code> với quyền root.</dd>';
 echo '</dl>';
 echo '</section>';
 

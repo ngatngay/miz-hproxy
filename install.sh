@@ -6,7 +6,7 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-# Only pass the optional initial password to miz-hproxy-passwd.
+# Only pass the optional initial password to miz-passwd.
 export -n MIZ_PASSWD
 
 
@@ -56,11 +56,11 @@ usermod --home /nonexistent --shell /usr/sbin/nologin miz-hproxy
 
 generated_password=''
 
-if [[ ! -s /etc/apache2/miz-hproxy.htpasswd ]]; then
+if [[ ! -s /etc/apache2/miz.htpasswd ]]; then
     if [[ ! -v MIZ_PASSWD ]]; then
         generated_password="$(shuf -r -n 12 --random-source=/dev/urandom -e {0..9} {a..z} {A..Z} | tr -d '\n')"
     fi
-    MIZ_PASSWD="${MIZ_PASSWD-$generated_password}" bash /miz-hproxy/bin/miz-hproxy-passwd
+    MIZ_PASSWD="${MIZ_PASSWD-$generated_password}" bash /miz-hproxy/bin/miz-passwd
 fi
 unset MIZ_PASSWD
 
@@ -83,7 +83,7 @@ cat /miz-hproxy/data/default-cert.crt /miz-hproxy/data/default-cert.key > /var/l
 
 # >> setup admin panel service
 
-cat > /etc/systemd/system/miz-hproxy-admin.service <<EOF
+cat > /etc/systemd/system/miz-panel.service <<EOF
 [Unit]
 Description=Miz HProxy Admin PHP-FPM
 After=network.target
@@ -105,8 +105,8 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable miz-hproxy-admin
-systemctl restart miz-hproxy-admin
+systemctl enable miz-panel
+systemctl restart miz-panel
 
 
 # >> setup apache for static content and the admin panel
@@ -158,11 +158,11 @@ chown -R miz-hproxy:miz-hproxy /miz-hproxy
 
 # >> setup config and certificate services
 
-cat > /etc/systemd/system/miz-hproxy-config.service <<'EOF'
+cat > /etc/systemd/system/miz-config.service <<'EOF'
 [Unit]
 Description=Miz HProxy Config
-Requires=haproxy.service apache2.service miz-hproxy-admin.service
-After=haproxy.service apache2.service miz-hproxy-admin.service
+Requires=haproxy.service apache2.service miz-panel.service
+After=haproxy.service apache2.service miz-panel.service
 
 [Service]
 Type=exec
@@ -175,11 +175,11 @@ RestartSec=3
 WantedBy=multi-user.target
 EOF
 
-cat > /etc/systemd/system/miz-hproxy-certs.service <<'EOF'
+cat > /etc/systemd/system/miz-certs.service <<'EOF'
 [Unit]
 Description=Miz HProxy Certificates
-Requires=miz-hproxy-config.service
-After=miz-hproxy-config.service
+Requires=miz-config.service
+After=miz-config.service
 
 [Service]
 Type=exec
@@ -193,8 +193,8 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable miz-hproxy-config.service miz-hproxy-certs.service
-systemctl restart miz-hproxy-config.service miz-hproxy-certs.service
+systemctl enable miz-config.service miz-certs.service
+systemctl restart miz-config.service miz-certs.service
 
 echo
 echo DONE.
