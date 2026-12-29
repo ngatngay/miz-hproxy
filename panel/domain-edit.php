@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/_init.php';
+require dirname(__DIR__) . '/miz.php';
 
 $id = (int) ($_GET['id'] ?? $_POST['id'] ?? 0);
 $domain = $id > 0 ? get_domain($id) : null;
