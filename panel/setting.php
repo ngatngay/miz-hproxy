@@ -2,41 +2,22 @@
 
 require __DIR__ . '/_init.php';
 
-$errors = [];
+$error = '';
 $changed = null;
 
 $max_keepalive = 2147483; // HAProxy giới hạn timeout ở 2147483647 ms.
-$using_default_password = password_verify(MIZ_ADMIN_PASSWORD, (string) setting_get('password', ''));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $keepalive = $_POST['client_keepalive_timeout'] ?? '';
     $keepalive = is_string($keepalive) ? trim($keepalive) : '';
-    $new_password = (string) ($_POST['password'] ?? '');
 
     if (!ctype_digit($keepalive) || (int) $keepalive > $max_keepalive) {
-        $errors[] = "Keepalive phải là số nguyên từ 0 đến {$max_keepalive} giây.";
-    }
-
-    if ($new_password !== '' && strlen($new_password) < 6) {
-        $errors[] = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
-    }
-
-    if ($errors === []) {
-        $changed = false;
-
+        $error = "Keepalive phải là số nguyên từ 0 đến {$max_keepalive} giây.";
+    } else {
         $keepalive = (int) $keepalive;
-        if ($keepalive !== setting_get_client_keepalive()) {
-            setting_set_client_keepalive($keepalive);
-            $changed = true;
-        }
-
-        if ($new_password !== '') {
-            setting_set('password', password_hash($new_password, PASSWORD_DEFAULT));
-            $using_default_password = false;
-            $changed = true;
-        }
-
+        $changed = $keepalive !== setting_get_client_keepalive();
         if ($changed) {
+            setting_set_client_keepalive($keepalive);
             setting_set_update(1);
         }
     }
@@ -55,26 +36,14 @@ if ($changed === true) {
     echo '<div class="alert" role="alert">Không có thay đổi.</div>';
 }
 
-if ($errors !== []) {
-    echo '<div class="alert danger" role="alert">';
-    echo '<ul>';
-    foreach ($errors as $error) {
-        echo '<li>' . e($error) . '</li>';
-    }
-    echo '</ul>';
-    echo '</div>';
-}
-
-if ($using_default_password) {
-    echo '<div class="alert warning">Bạn đang dùng mật khẩu mặc định, hãy đổi mật khẩu bên dưới.</div>';
+if ($error !== '') {
+    echo '<div class="alert danger" role="alert">' . e($error) . '</div>';
 }
 
 echo '<form method="post" action="setting.php" autocomplete="off">';
 echo '<label>Client keepalive timeout (giây)';
 echo '<input type="number" name="client_keepalive_timeout" min="0" max="' . $max_keepalive . '" step="1"'
     . ' value="' . e($keepalive) . '" required></label>';
-echo '<label>Mật khẩu mới';
-echo '<input type="password" name="password" autocomplete="new-password" placeholder="Để trống nếu không đổi"></label>';
 echo '<button>Lưu</button>';
 echo '</form>';
 echo '<section class="setting-info">';
@@ -84,6 +53,8 @@ echo '<dt>Chờ cập nhật cấu hình</dt>';
 echo '<dd>' . (setting_has_update() ? 'Có' : 'Không') . '</dd>';
 echo '<dt>Queue</dt>';
 echo '<dd>Tự động generate config mỗi 5 giây khi có thay đổi.</dd>';
+echo '<dt>Đổi mật khẩu admin</dt>';
+echo '<dd>Chạy <code>miz-hproxy-passwd</code> với quyền root.</dd>';
 echo '</dl>';
 echo '</section>';
 
