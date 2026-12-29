@@ -3,7 +3,6 @@
 require __DIR__ . '/_init.php';
 
 $domains = get_domains();
-$using_default_password = password_verify(MIZ_ADMIN_PASSWORD, (string) setting_get('password', ''));
 
 $title = 'Domains';
 require __DIR__ . '/_header.php';
@@ -12,10 +11,6 @@ echo '<header>';
 echo '<h1>Domains</h1>';
 echo '<a class="domain-add" href="domain-add.php">Thêm cấu hình</a>';
 echo '</header>';
-
-if ($using_default_password) {
-    echo '<div class="alert warning">Bạn đang dùng mật khẩu mặc định. Hãy đổi mật khẩu tại <a href="setting.php">Settings</a>.</div>';
-}
 
 if ($domains === []) {
     echo '<p class="empty">Chưa có cấu hình nào.</p>';

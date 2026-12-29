@@ -1,7 +1,15 @@
 <?php
 
+if (PHP_SAPI !== 'cli') {
+    header('Cache-Control: no-store');
+
+    // Fail closed if the new panel is deployed before the Apache vhost.
+    if (empty($_SERVER['REMOTE_USER'])) {
+        exit('Chưa bật xác thực Apache cho panel.');
+    }
+}
+
 define('MIZ_VERSION', '0.0.0');
-define('MIZ_ADMIN_PASSWORD', '!!!123456789!!!');
 define('MIZ_ROOT', dirname(__DIR__));
 define('MIZ_PANEL', __DIR__);
 define('MIZ_DATA', MIZ_ROOT . '/data');
@@ -154,22 +162,4 @@ db()->exec(
 
 if (setting_get('client_keepalive_timeout') === null) {
     setting_set_client_keepalive(60);
-}
-
-if (setting_get('password') === null) {
-    setting_set('password', password_hash(MIZ_ADMIN_PASSWORD, PASSWORD_DEFAULT));
-}
-
-if (PHP_SAPI !== 'cli') {
-    header('Cache-Control: no-store');
-
-    $username = $_SERVER['PHP_AUTH_USER'] ?? '';
-    $password = $_SERVER['PHP_AUTH_PW'] ?? '';
-    $stored = $username === 'admin' ? (string) setting_get('password', '') : '';
-
-    if ($stored === '' || !password_verify($password, $stored)) {
-        header('WWW-Authenticate: Basic realm="Miz HProxy"', true, 401);
-        header('Content-Type: text/plain; charset=utf-8');
-        exit('Yêu cầu xác thực.');
-    }
 }

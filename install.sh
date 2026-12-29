@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Please run as root."
+    exit 1
+fi
+
+# Only pass the optional initial password to miz-hproxy-passwd.
+export -n MIZ_PASSWD
+
 
 # >> check os
 
@@ -28,7 +36,7 @@ else
 fi
 
 apt-get update --yes
-apt-get install --yes --no-upgrade sudo 'haproxy=3.2.*' apache2 socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 curl openssl
+apt-get install --yes --no-upgrade sudo 'haproxy=3.2.*' apache2 apache2-utils socat fail2ban fish neovim cron php-cli php-fpm php-sqlite3 ssl-cert python3 curl openssl
 
 
 # >> setup basedir
@@ -42,6 +50,19 @@ mkdir -p /miz-hproxy/data/acme
 getent group miz-hproxy >/dev/null || groupadd --system miz-hproxy
 getent passwd miz-hproxy >/dev/null || useradd --system --gid miz-hproxy --no-create-home --shell /usr/sbin/nologin miz-hproxy
 usermod --home /nonexistent --shell /usr/sbin/nologin miz-hproxy
+
+
+# >> setup panel password
+
+generated_password=''
+
+if [[ ! -s /etc/apache2/miz-hproxy.htpasswd ]]; then
+    if [[ ! -v MIZ_PASSWD ]]; then
+        generated_password="$(shuf -r -n 12 --random-source=/dev/urandom -e {0..9} {a..z} {A..Z} | tr -d '\n')"
+    fi
+    MIZ_PASSWD="${MIZ_PASSWD-$generated_password}" bash /miz-hproxy/bin/miz-hproxy-passwd
+fi
+unset MIZ_PASSWD
 
 
 # >> setup self cert
@@ -88,7 +109,7 @@ systemctl enable miz-hproxy-admin
 systemctl restart miz-hproxy-admin
 
 
-# >> setup apache for static content
+# >> setup apache for static content and the admin panel
 
 mkdir -p /home/www
 chmod 750 /home/www
@@ -98,11 +119,11 @@ usermod -aG miz-hproxy www-data
 
 cat > /etc/apache2/ports.conf <<'EOL'
 Listen 18080
-Listen 18081
+Listen 127.0.0.1:18081
 EOL
 
 a2dismod -f '*' || true
-a2enmod access_compat alias auth_basic authn_core authn_file authz_core authz_host authz_user autoindex deflate dir env expires filter headers mime mpm_event proxy proxy_fcgi proxy_http remoteip rewrite setenvif || true
+a2enmod access_compat alias auth_basic authn_core authn_file authz_core authz_host authz_user autoindex deflate dir env expires filter headers mime mpm_event proxy proxy_fcgi proxy_http remoteip rewrite setenvif
 
 cp /miz-hproxy/template/apache.conf /etc/apache2/conf-available/0-nightmare.conf
 a2disconf '*' 1>/dev/null || true
@@ -113,7 +134,8 @@ cp -f /miz-hproxy/template/apache-vhost-default.conf /etc/apache2/sites-availabl
 
 a2dissite '*' >/dev/null
 a2ensite '0-nightmare' >/dev/null
-apachectl configtest && systemctl restart apache2
+apachectl configtest
+systemctl restart apache2
 
 
 # >> setup proxy
@@ -176,3 +198,7 @@ systemctl restart miz-hproxy-config.service miz-hproxy-certs.service
 
 echo
 echo DONE.
+
+if [[ -n "$generated_password" ]]; then
+    echo "Admin password: $generated_password"
+fi
