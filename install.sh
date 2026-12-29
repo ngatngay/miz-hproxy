@@ -47,11 +47,11 @@ mkdir -p /miz-hproxy/data/acme
 
 # >> setup main user
 
-getent group miz-hproxy >/dev/null || groupadd --system miz-hproxy
-getent passwd miz-hproxy >/dev/null || useradd --system --gid miz-hproxy --no-create-home --shell /usr/sbin/nologin miz-hproxy
-usermod --home /nonexistent --shell /usr/sbin/nologin miz-hproxy
+getent group miz-admin >/dev/null || groupadd --system miz-admin
+getent passwd miz-admin >/dev/null || useradd --system --gid miz-admin --no-create-home --shell /usr/sbin/nologin miz-admin
+usermod --home /nonexistent --shell /usr/sbin/nologin miz-admin
 
-chown miz-hproxy:miz-hproxy /miz-hproxy/data
+chown miz-admin:miz-admin /miz-hproxy/data
 chmod 750 /miz-hproxy/data
 
 
@@ -118,7 +118,7 @@ mkdir -p /home/www
 chmod 750 /home/www
 chown www-data:www-data /home/www
 
-usermod -aG miz-hproxy www-data
+usermod -aG miz-admin www-data
 
 cat > /etc/apache2/ports.conf <<'EOL'
 Listen 18080
@@ -156,7 +156,7 @@ chmod 700 /miz-hproxy/data/acme
 chmod +x /miz-hproxy/bin/*
 ln -sfn /miz-hproxy/bin/* /usr/local/sbin/
 
-chown -R miz-hproxy:miz-hproxy /miz-hproxy
+chown -R miz-admin:miz-admin /miz-hproxy
 
 
 # >> setup config and certificate services
