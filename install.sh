@@ -51,12 +51,15 @@ getent group miz-hproxy >/dev/null || groupadd --system miz-hproxy
 getent passwd miz-hproxy >/dev/null || useradd --system --gid miz-hproxy --no-create-home --shell /usr/sbin/nologin miz-hproxy
 usermod --home /nonexistent --shell /usr/sbin/nologin miz-hproxy
 
+chown miz-hproxy:miz-hproxy /miz-hproxy/data
+chmod 750 /miz-hproxy/data
+
 
 # >> setup panel password
 
 generated_password=''
 
-if [[ ! -s /etc/apache2/miz.htpasswd ]]; then
+if [[ ! -s /miz-hproxy/data/.htpasswd ]]; then
     if [[ ! -v MIZ_PASSWD ]]; then
         generated_password="$(shuf -r -n 12 --random-source=/dev/urandom -e {0..9} {a..z} {A..Z} | tr -d '\n')"
     fi

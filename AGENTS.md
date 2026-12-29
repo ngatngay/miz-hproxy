@@ -41,7 +41,7 @@
 - Dùng Apache Basic Auth với username cố định `admin`. Apache bảo vệ cả panel và `/file-manager/`; PHP chỉ kiểm tra `REMOTE_USER` để tránh truy cập khi chưa cấu hình Apache.
 - Không thêm session, không xác thực hoặc lưu mật khẩu trong SQLite.
 - Lệnh `miz-passwd` dùng `MIZ_PASSWD` hoặc nhập ẩn hai lần, tối thiểu 8 ký tự ASCII chữ/số. Dùng `htpasswd` mặc định, không lưu plaintext trong file.
-- File mật khẩu duy nhất là `/etc/apache2/miz.htpasswd`, quyền 640, owner `root:www-data`. Cài mới chỉ tạo mật khẩu khi file chưa tồn tại hoặc rỗng; tự sinh 12 ký tự nếu không có ENV.
+- File mật khẩu duy nhất là `/miz-hproxy/data/.htpasswd`, quyền 640, owner/group `miz-hproxy:miz-hproxy`. Cài mới chỉ tạo mật khẩu khi file chưa tồn tại hoặc rỗng; tự sinh 12 ký tự nếu không có ENV.
 - Giữ giao diện đơn giản, CSS thuần, kích thước và khoảng cách nhất quán. Không bổ sung thư viện UI nếu không được yêu cầu.
 - Báo lỗi nghiệp vụ trực tiếp trên trang thay vì tự đặt HTTP status code; mã xác thực do Apache quản lý.
 
