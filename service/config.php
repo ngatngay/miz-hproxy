@@ -7,7 +7,7 @@ if (PHP_SAPI !== 'cli' || getenv('MIZ_HPROXY_SERVICE') !== 'true') {
 
 define('START_TIME', time());
 
-require __DIR__ . '/_init.php';
+require dirname(__DIR__) . '/miz.php';
 
 function qlog(string $message): void
 {

@@ -170,7 +170,7 @@ After=haproxy.service apache2.service miz-panel.service
 [Service]
 Type=exec
 Environment=MIZ_HPROXY_SERVICE=true
-ExecStart=/usr/bin/php /miz-hproxy/panel/_service-config.php
+ExecStart=/usr/bin/php /miz-hproxy/service/config.php
 Restart=always
 RestartSec=3
 
@@ -187,7 +187,7 @@ After=miz-config.service
 [Service]
 Type=exec
 Environment=MIZ_HPROXY_SERVICE=true
-ExecStart=/usr/bin/php /miz-hproxy/panel/_service-certs.php
+ExecStart=/usr/bin/php /miz-hproxy/service/certs.php
 Restart=always
 RestartSec=3
 

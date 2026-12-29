@@ -10,8 +10,8 @@ if (PHP_SAPI !== 'cli') {
 }
 
 define('MIZ_VERSION', '0.0.0');
-define('MIZ_ROOT', dirname(__DIR__));
-define('MIZ_PANEL', __DIR__);
+define('MIZ_ROOT', __DIR__);
+define('MIZ_PANEL', MIZ_ROOT . '/panel');
 define('MIZ_DATA', MIZ_ROOT . '/data');
 define('MIZ_DB', MIZ_DATA . '/data.db');
 define('MIZ_QUEUE_LOG', MIZ_DATA . '/queue.log');

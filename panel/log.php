@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/_init.php';
+require dirname(__DIR__) . '/miz.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: text/plain; charset=utf-8');

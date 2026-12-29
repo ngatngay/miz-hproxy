@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/_init.php';
+require dirname(__DIR__) . '/miz.php';
 
 $stats = @file_get_contents('http://127.0.0.1:19869/stats');
 

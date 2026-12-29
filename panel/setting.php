@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/_init.php';
+require dirname(__DIR__) . '/miz.php';
 
 $error = '';
 $changed = null;

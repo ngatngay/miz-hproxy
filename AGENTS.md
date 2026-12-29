@@ -50,8 +50,8 @@
 - Tên systemd: `miz-panel.service`, `miz-config.service`, `miz-certs.service`. Không sử dụng tiền tố service cũ.
 - PHP-FPM pool `miz-panel`, socket `/run/php/php-fpm-0-miz-panel.sock`.
 - Service PHP chạy qua CLI, dùng ENV `MIZ_HPROXY_SERVICE=true`. Giữ vòng lặp `while (true)`, sleep và cơ chế restart bằng systemd; không busy-loop.
-- `panel/_service-config.php` xử lý cờ update, sinh cấu hình HAProxy/Apache và đồng bộ chứng chỉ. Không đổi luồng cờ update hoặc cơ chế reload nếu không được yêu cầu.
-- `panel/_service-certs.php` hiện là placeholder; không giả định service gia hạn SSL đã hoàn thiện. Không tự triển khai khi chưa được yêu cầu.
+- `service/config.php` xử lý cờ update, sinh cấu hình HAProxy/Apache và đồng bộ chứng chỉ. Không đổi luồng cờ update hoặc cơ chế reload nếu không được yêu cầu.
+- `service/certs.php` hiện là placeholder; không giả định service gia hạn SSL đã hoàn thiện. Không tự triển khai khi chưa được yêu cầu.
 - Dùng acme.sh hiện có; chỉ cập nhật file vendor khi được yêu cầu.
 - Kiểm tra cấu hình Apache/HAProxy trước khi reload hoặc restart. Không thay đổi server thật khi kiểm thử.
 
